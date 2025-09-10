@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { WalletGate } from '@/components/wallet-gate';
 
 import {
   PromptInputSubmit,
@@ -51,6 +52,7 @@ interface Chat {
 }
 
 export default function Home() {
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -69,6 +71,10 @@ export default function Home() {
   >([]);
 
   const isMobile = useIsMobile();
+
+  const handleWalletSubmitted = (address: string) => {
+    setWalletAddress(address);
+  };
 
   // Simulate loading progress
   useEffect(() => {
@@ -178,6 +184,11 @@ export default function Home() {
     setShowPreview(!showPreview);
     setIsSheetOpen(false);
   };
+
+  // Show wallet gate if no wallet address is set
+  if (!walletAddress) {
+    return <WalletGate onWalletSubmitted={handleWalletSubmitted} />;
+  }
 
   // Mobile Layout
   if (isMobile) {
