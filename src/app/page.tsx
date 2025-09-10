@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 
 import {
-  PromptInput,
   PromptInputSubmit,
 } from '@/components/prompt-input';
 import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
