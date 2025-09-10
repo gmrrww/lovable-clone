@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "smxth - AI App Generator | Generate Apps with AI",
   description: "Transform your ideas into working applications using AI. smxth combines artificial intelligence with retro 8-bit aesthetics to generate custom apps, games, and websites from simple text prompts. No coding required.",
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
+  },
   keywords: [
     "AI app generator",
     "artificial intelligence",
@@ -47,7 +51,7 @@ export const metadata: Metadata = {
     siteName: 'smxth',
     images: [
       {
-        url: '/og-image.svg',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'smxth - AI App Generator',
@@ -60,7 +64,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "smxth - AI App Generator",
     description: "Transform your ideas into working applications using AI. Generate custom apps, games, and websites from simple text prompts.",
-    images: ['/og-image.svg'],
+    images: ['/twitter-image.png'],
     creator: '@smxth',
   },
   robots: {
