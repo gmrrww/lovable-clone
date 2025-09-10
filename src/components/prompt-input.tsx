@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/8bit/button';
 import {
   Select,
   SelectContent,
@@ -124,7 +124,7 @@ export const PromptInputButton = ({
   return (
     <Button
       className={cn(
-        'shrink-0 gap-1.5 rounded-lg',
+        'shrink-0 gap-1.5',
         variant === 'ghost' && 'text-muted-foreground',
         newSize === 'default' && 'px-3',
         className
@@ -132,6 +132,7 @@ export const PromptInputButton = ({
       size={newSize}
       type="button"
       variant={variant}
+      font="retro"
       {...props}
     />
   );
@@ -150,21 +151,26 @@ export const PromptInputSubmit = ({
   ...props
 }: PromptInputSubmitProps) => {
   let Icon = <SendIcon className="size-4" />;
+  let buttonVariant = variant;
 
   if (status === 'submitted') {
     Icon = <Loader2Icon className="size-4 animate-spin" />;
+    buttonVariant = 'secondary';
   } else if (status === 'streaming') {
     Icon = <SquareIcon className="size-4" />;
+    buttonVariant = 'destructive';
   } else if (status === 'error') {
     Icon = <XIcon className="size-4" />;
+    buttonVariant = 'destructive';
   }
 
   return (
     <Button
-      className={cn('gap-1.5 rounded-lg', className)}
+      className={cn('gap-1.5', className)}
       size={size}
       type="submit"
-      variant={variant}
+      variant={buttonVariant}
+      font="retro"
       {...props}
     >
       {children ?? Icon}

@@ -453,11 +453,12 @@ export default function Home() {
                     placeholder="ENTER PROMPT..."
                     font="retro"
                   />
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-1 justify-between h-[60px]">
                     <PromptInputSubmit
                       disabled={!message}
                       status={isLoading ? 'streaming' : 'ready'}
-                      className="h-auto"
+                      className="flex-1 h-auto min-h-[28px]"
+                      size="sm"
                     />
                     {!currentChat && (
                       <Button
@@ -466,7 +467,7 @@ export default function Home() {
                         variant="outline"
                         size="sm"
                         onClick={() => setIsSheetOpen(true)}
-                        className="text-xs px-2"
+                        className="text-xs px-2 h-[26px] flex-shrink-0"
                       >
                         📋
                       </Button>
