@@ -343,12 +343,6 @@ export default function Home() {
                   }
                   suggestion="COFFEE SHOP"
                 />
-                <Suggestion
-                  onClick={() =>
-                    setMessage('Create a pixelated gaming dashboard with 8-bit stats and arcade-style leaderboards')
-                  }
-                  suggestion="DASHBOARD"
-                />
               </Suggestions>
             </div>
           )}
