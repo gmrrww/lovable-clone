@@ -143,16 +143,6 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
             </Button>
           </form>
 
-          <div className="text-center space-y-2">
-            <p className="retro text-xs text-muted-foreground">
-              EXAMPLE FORMAT:
-            </p>
-            <div className="bg-muted px-2 py-1 rounded text-xs break-all">
-              <code className="retro">
-                3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy...
-              </code>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>
