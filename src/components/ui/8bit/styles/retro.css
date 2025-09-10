@@ -9,3 +9,26 @@
   line-height: 1.5;
   letter-spacing: 0.5px;
 }
+
+/* 8-bit style cursors */
+.retro-pointer {
+  cursor: grab;
+  image-rendering: pixelated;
+}
+
+.retro-pointer:active {
+  cursor: grabbing;
+}
+
+/* Alternative 8-bit cursors */
+.retro-crosshair {
+  cursor: crosshair;
+}
+
+.retro-help {
+  cursor: help;
+}
+
+.retro-copy {
+  cursor: copy;
+}

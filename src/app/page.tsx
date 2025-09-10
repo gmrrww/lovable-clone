@@ -24,6 +24,7 @@ import { Sources, SourcesContent, SourcesTrigger } from '@/components/sources';
 // 8bitcn Components
 import { Button } from '@/components/ui/8bit/button';
 import { Badge } from '@/components/ui/8bit/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/8bit/tooltip';
 import { Progress } from '@/components/ui/8bit/progress';
 import { Textarea } from '@/components/ui/8bit/textarea';
 import {
@@ -57,6 +58,7 @@ export default function Home() {
   const [totalAppsGenerated, setTotalAppsGenerated] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [copiedCA, setCopiedCA] = useState(false);
   const [chatHistory, setChatHistory] = useState<
     Array<{
       type: 'user' | 'assistant';
@@ -160,6 +162,13 @@ export default function Home() {
     navigator.clipboard.writeText(content);
   };
 
+  const handleCopyCA = () => {
+    const caAddress = process.env.NEXT_PUBLIC_CA_ADDRESS || '???';
+    navigator.clipboard.writeText(caAddress);
+    setCopiedCA(true);
+    setTimeout(() => setCopiedCA(false), 2000);
+  };
+
   const handleSuggestionClick = (suggestionText: string) => {
     setMessage(suggestionText);
     setIsSheetOpen(false);
@@ -184,6 +193,23 @@ export default function Home() {
           </div>
           
           <div className="flex items-center gap-2">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge 
+                    font="retro" 
+                    variant="outline" 
+                    className="text-xs retro-copy hover:bg-muted transition-colors"
+                    onClick={handleCopyCA}
+                  >
+                    CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || '???'}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs retro">{copiedCA ? 'COPIED!' : 'CLICK TO COPY'}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             {currentChat && (
               <Button
                 font="retro"
@@ -509,6 +535,23 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge 
+                    font="retro" 
+                    variant="outline" 
+                    className="text-xs retro-copy hover:bg-muted transition-colors"
+                    onClick={handleCopyCA}
+                  >
+                    CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || '???'}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs retro">{copiedCA ? 'COPIED!' : 'CLICK TO COPY'}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             {currentChat && (
               <Badge font="retro" variant="default" className="text-xs">
                 LIVE: {currentChat.id.slice(0, 6).toUpperCase()}
