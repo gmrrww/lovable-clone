@@ -29,7 +29,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!walletAddress.trim()) {
       setError('WALLET ADDRESS REQUIRED');
       return;
@@ -42,7 +42,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
     await new Promise(resolve => setTimeout(resolve, 800));
 
     if (!validateSolanaAddress(walletAddress.trim())) {
-      setError('INVALID SOLANA WALLET FORMAT');
+      setError('INVALID SOLANA WALLET');
       setIsValidating(false);
       return;
     }
@@ -79,7 +79,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
             WALLET VERIFICATION
           </Badge>
         </CardHeader>
-        
+
         <CardContent className="space-y-6">
           <div className="text-center space-y-2">
             <p className="retro text-sm text-muted-foreground">
@@ -104,7 +104,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
                 className="text-center text-xs break-all"
                 disabled={isValidating}
               />
-              
+
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -154,14 +154,14 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
 
         </CardContent>
       </Card>
-      
+
       <div className="text-center mt-4">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Badge 
-                font="retro" 
-                variant="outline" 
+              <Badge
+                font="retro"
+                variant="outline"
                 className="text-xs retro-copy hover:bg-muted transition-colors cursor-pointer"
                 onClick={handleCopyCA}
               >
