@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/8bit/input';
 import { Alert, AlertDescription } from '@/components/ui/8bit/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/8bit/card';
 import { Badge } from '@/components/ui/8bit/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/8bit/tooltip';
 
 interface WalletGateProps {
   onWalletSubmitted: (walletAddress: string) => void;
@@ -17,6 +18,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
   const [walletAddress, setWalletAddress] = useState('');
   const [isValidating, setIsValidating] = useState(false);
   const [error, setError] = useState('');
+  const [copiedCA, setCopiedCA] = useState(false);
 
   const validateSolanaAddress = (address: string): boolean => {
     if (!address || address.length < 32 || address.length > 44) {
@@ -59,8 +61,15 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
     }
   };
 
+  const handleCopyCA = () => {
+    const caAddress = process.env.NEXT_PUBLIC_CA_ADDRESS || '???';
+    navigator.clipboard.writeText(caAddress);
+    setCopiedCA(true);
+    setTimeout(() => setCopiedCA(false), 2000);
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-4">
           <CardTitle className="text-2xl retro text-foreground">
@@ -145,6 +154,26 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
 
         </CardContent>
       </Card>
+      
+      <div className="text-center mt-4">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Badge 
+                font="retro" 
+                variant="outline" 
+                className="text-xs retro-copy hover:bg-muted transition-colors cursor-pointer"
+                onClick={handleCopyCA}
+              >
+                CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || '???'}
+              </Badge>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs retro">{copiedCA ? 'COPIED!' : 'CLICK TO COPY'}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }
