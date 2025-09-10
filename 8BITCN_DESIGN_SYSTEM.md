@@ -1,7 +1,7 @@
-# 8bitcn Design System - Smith Project Handoff Document
+# 8bitcn Design System - Smxth Project Handoff Document
 
 ## Current Status ✅
-- **Project**: Smith (v0 Platform clone with 8bitcn design)
+- **Project**: Smxth (v0 Platform clone with 8bitcn design)
 - **Major Achievement**: Successfully implemented clean 8bitcn design principles!
 - **Components Used**: 8 out of 63 available 8bitcn components
 - **MCP Initialized**: Yes - Claude Code configuration complete
@@ -62,7 +62,7 @@
 - Unicode box characters - Standard text
 
 #### ✅ Successfully Implemented
-- Clean text labels: "SMITH", "LEVEL", "APPS", "PREVIEW"
+- Clean text labels: "SMXTH", "LEVEL", "APPS", "PREVIEW"
 - Proper 8bitcn buttons with pixel borders
 - Solid background colors from 8bitcn theme
 - Consistent "retro" typography
@@ -148,12 +148,12 @@
 
 **WRONG:**
 ```tsx
-<h1 className="text-xl font-bold retro text-foreground glow-text pixel-perfect">🔧 SMITH</h1>
+<h1 className="text-xl font-bold retro text-foreground glow-text pixel-perfect">🔧 SMXTH</h1>
 ```
 
 **RIGHT:**
 ```tsx
-<h1 className="text-xl font-bold retro text-foreground">SMITH</h1>
+<h1 className="text-xl font-bold retro text-foreground">SMXTH</h1>
 ```
 
 **WRONG:**

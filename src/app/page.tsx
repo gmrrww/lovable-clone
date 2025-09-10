@@ -104,7 +104,7 @@ export default function Home() {
           content: 'APP COMPLETE! Your application has been created successfully.',
           reasoning: 'Analyzed your requirements and created a custom React component. The implementation includes modern styling, responsive design, and follows best practices for accessibility and performance.',
           sources: [
-            { title: 'Smith API', url: 'https://github.com/anthropics/claude-code' },
+            { title: 'Smxth API', url: 'https://github.com/anthropics/claude-code' },
             { title: 'React Documentation', url: 'https://react.dev' }
           ]
         },
@@ -147,7 +147,7 @@ export default function Home() {
         {/* Header */}
         <div className="border-b-4 border-foreground p-4 h-20 flex items-center justify-between bg-background">
           <div className="flex items-center gap-4">
-            <h1 className="text-xl font-bold retro text-foreground">SMITH</h1>
+            <h1 className="text-xl font-bold retro text-foreground">SMXTH</h1>
             <div className="flex items-center gap-3">
               <Badge font="retro" variant="secondary" className="text-xs">
                 LEVEL {chatHistory.length.toString().padStart(2, '0')}
@@ -171,7 +171,7 @@ export default function Home() {
             <div className="text-center mt-12 space-y-8">
               <div className="retro space-y-4">
                 <p className="text-3xl text-foreground mb-4 tracking-wider">
-                  SMITH PLATFORM
+                  SMXTH PLATFORM
                 </p>
                 <p className="text-lg text-primary">
                   INSERT PROMPT TO CONTINUE
@@ -197,7 +197,7 @@ export default function Home() {
                           </Badge>
                         ) : (
                           <Badge font="retro" variant="secondary" className="text-xs shrink-0 mt-1">
-                            SMITH
+                            SMXTH
                           </Badge>
                         )}
                         <Alert font="retro" variant="default" className="flex-1">
@@ -281,7 +281,7 @@ export default function Home() {
               {isLoading && (
                 <div className="flex items-start gap-3">
                   <Badge font="retro" variant="secondary" className="text-xs shrink-0 mt-1">
-                    SMITH
+                    SMXTH
                   </Badge>
                   <Alert font="retro" variant="default" className="flex-1">
                     <AlertDescription>
@@ -329,13 +329,13 @@ export default function Home() {
               <Suggestions>
                 <Suggestion
                   onClick={() =>
-                    setMessage('Create a responsive navigation bar with smooth animations')
+                    setMessage('Build a classic Pac-Man game with pixel-perfect maze and ghost AI')
                   }
-                  suggestion="BUILD NAVBAR"
+                  suggestion="BUILD PACMAN"
                 />
                 <Suggestion
-                  onClick={() => setMessage('Build a todo app with drag and drop functionality')}
-                  suggestion="TODO APP"
+                  onClick={() => setMessage('Create a retro memecoin landing page with 8-bit animations and pixel art characters')}
+                  suggestion="MEMECOIN LANDING"
                 />
                 <Suggestion
                   onClick={() =>
@@ -345,7 +345,7 @@ export default function Home() {
                 />
                 <Suggestion
                   onClick={() =>
-                    setMessage('Create a gaming dashboard with stats and leaderboards')
+                    setMessage('Create a pixelated gaming dashboard with 8-bit stats and arcade-style leaderboards')
                   }
                   suggestion="DASHBOARD"
                 />
@@ -423,7 +423,7 @@ export default function Home() {
                 <div className="text-center space-y-8 p-12">
                   <div className="space-y-4">
                     <div className="retro text-primary text-2xl tracking-wider">
-                      SMITH PREVIEW
+                      SMXTH PREVIEW
                     </div>
                     <Badge font="retro" variant="outline" className="text-sm">
                       STATUS: STANDBY
