@@ -739,7 +739,7 @@ export default function Home() {
 							<Suggestions>
 								<Suggestion
 									onClick={() =>
-										setMessage('Create a retro Pac-Man game with: yellow Pac-Man with animated mouth that opens/closes, four colored ghosts (red Blinky, pink Pinky, cyan Inky, orange Clyde) with distinct eyes and chase/scatter AI behaviors, smart pathfinding that avoids walls, power pellets that make ghosts vulnerable and turn blue, classic maze layout with collectible dots, smooth 8-bit pixel animations, and authentic arcade sound effects')
+										setMessage('build me pacman')
 									}
 									suggestion="BUILD PACMAN"
 								/>
