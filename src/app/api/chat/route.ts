@@ -17,7 +17,7 @@ const withRetry = async <T>(
   maxRetries: number = 2,
   baseDelay: number = 1000
 ): Promise<T> => {
-  let lastError: Error;
+  let lastError: Error = new Error('Unknown error');
   
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
