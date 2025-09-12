@@ -26,7 +26,7 @@ import { Sources, SourcesContent, SourcesTrigger } from '@/components/sources';
 import { Button } from '@/components/ui/8bit/button';
 import { Badge } from '@/components/ui/8bit/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/8bit/tooltip';
-import { Progress } from '@/components/ui/8bit/progress';
+import ManaBar from '@/components/ui/8bit/mana-bar';
 import { Textarea } from '@/components/ui/8bit/textarea';
 import {
   Card,
@@ -76,17 +76,22 @@ export default function Home() {
     setWalletAddress(address);
   };
 
-  // Simulate loading progress
+  // Simulate loading progress with natural progression
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isLoading) {
       setLoadingProgress(0);
       interval = setInterval(() => {
         setLoadingProgress(prev => {
-          if (prev >= 95) return prev; // Cap at 95% until actual completion
-          return prev + Math.random() * 10;
+          if (prev >= 75) return prev; // Hard cap at 75% until actual completion
+          
+          // Very slow exponential decay
+          const remaining = 75 - prev;
+          const increment = Math.max(0.1, remaining * 0.02 + Math.random() * 0.3);
+          
+          return Math.min(75, prev + increment);
         });
-      }, 200);
+      }, 800);
     } else {
       setLoadingProgress(0);
     }
@@ -253,7 +258,7 @@ export default function Home() {
                       font="retro"
                       variant="default"
                       size="lg"
-                      onClick={() => handleSuggestionClick('Build a classic Pac-Man game with pixel-perfect maze and ghost AI')}
+                      onClick={() => handleSuggestionClick('Create a retro Pac-Man game with: yellow Pac-Man with animated mouth that opens/closes, four colored ghosts (red Blinky, pink Pinky, cyan Inky, orange Clyde) with distinct eyes and chase/scatter AI behaviors, smart pathfinding that avoids walls, power pellets that make ghosts vulnerable and turn blue, classic maze layout with collectible dots, smooth 8-bit pixel animations, and authentic arcade sound effects')}
                       className="w-full justify-start text-left h-12"
                     >
                       🎮 BUILD PACMAN
@@ -347,7 +352,7 @@ export default function Home() {
                         INSERT PROMPT
                       </p>
                     </div>
-                    <Progress value={0} className="w-full" />
+                    <ManaBar value={0} className="w-full" variant="retro" />
                     <p className="text-muted-foreground text-sm retro">
                       TAP MENU FOR QUICK START
                     </p>
@@ -461,7 +466,7 @@ export default function Home() {
                                   <span>PROGRESS:</span>
                                   <span>{Math.round(loadingProgress)}%</span>
                                 </div>
-                                <Progress value={loadingProgress} className="w-full" />
+                                <ManaBar value={loadingProgress} className="w-full" variant="retro" />
                               </div>
                               
                               <div className="text-center">
@@ -583,7 +588,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex justify-center">
-                <Progress value={0} className="w-80" />
+                <ManaBar value={0} className="w-80" variant="retro" />
               </div>
               <p className="text-muted-foreground text-sm retro">
                 DESCRIBE YOUR APP TO START GENERATING
@@ -702,7 +707,7 @@ export default function Home() {
                             <span>PROGRESS:</span>
                             <span>{Math.round(loadingProgress)}%</span>
                           </div>
-                          <Progress value={loadingProgress} className="w-full" />
+                          <ManaBar value={loadingProgress} className="w-full" variant="retro" />
                         </div>
                         
                         <div className="text-center space-y-1">
@@ -734,7 +739,7 @@ export default function Home() {
               <Suggestions>
                 <Suggestion
                   onClick={() =>
-                    setMessage('Build a classic Pac-Man game with pixel-perfect maze and ghost AI')
+                    setMessage('Create a retro Pac-Man game with: yellow Pac-Man with animated mouth that opens/closes, four colored ghosts (red Blinky, pink Pinky, cyan Inky, orange Clyde) with distinct eyes and chase/scatter AI behaviors, smart pathfinding that avoids walls, power pellets that make ghosts vulnerable and turn blue, classic maze layout with collectible dots, smooth 8-bit pixel animations, and authentic arcade sound effects')
                   }
                   suggestion="BUILD PACMAN"
                 />
@@ -834,7 +839,7 @@ export default function Home() {
                   </div>
                   
                   <div className="flex justify-center">
-                    <Progress value={0} className="w-64" />
+                    <ManaBar value={0} className="w-64" variant="retro" />
                   </div>
                   
                   <div className="text-sm retro text-muted-foreground">
