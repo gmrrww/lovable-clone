@@ -11,7 +11,8 @@ import {
   FolderOpen,
   FileCode,
   FileJson,
-  FileText
+  FileText,
+  X
 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
@@ -43,6 +44,7 @@ export function CodeViewer({
   className
 }: CodeViewerProps) {
   const [selectedFile, setSelectedFile] = useState<string>(currentFile || files[0]?.name || '');
+  const [openFiles, setOpenFiles] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<'syntax' | 'raw'>(mode);
   const [searchTerm, setSearchTerm] = useState('');
   const [lineNumbers, setLineNumbers] = useState(true);
@@ -50,11 +52,26 @@ export function CodeViewer({
 
   const currentFileData = files.find(f => f.name === selectedFile);
 
+  // Initialize with first file
+  useEffect(() => {
+    if (files.length > 0 && openFiles.length === 0) {
+      const firstFile = currentFile || files[0]?.name;
+      if (firstFile) {
+        setOpenFiles([firstFile]);
+        setSelectedFile(firstFile);
+      }
+    }
+  }, [files, currentFile, openFiles.length]);
+
   useEffect(() => {
     if (currentFile && files.find(f => f.name === currentFile)) {
       setSelectedFile(currentFile);
+      // Add to open files if not already there
+      if (!openFiles.includes(currentFile)) {
+        setOpenFiles(prev => [...prev, currentFile]);
+      }
     }
-  }, [currentFile, files]);
+  }, [currentFile, files, openFiles]);
 
   // Custom retro theme for syntax highlighter
   const retroTheme = {
@@ -107,9 +124,32 @@ export function CodeViewer({
     return root.children || [];
   };
 
+  const handleFileSelect = (path: string) => {
+    setSelectedFile(path);
+    // Add to open files if not already there
+    if (!openFiles.includes(path)) {
+      setOpenFiles(prev => [...prev, path]);
+    }
+  };
+
   const handleFileOpen = (path: string) => {
     setSelectedFile(path);
     setViewMode('syntax');
+    // Add to open files if not already there
+    if (!openFiles.includes(path)) {
+      setOpenFiles(prev => [...prev, path]);
+    }
+  };
+
+  const handleCloseFile = (path: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const newOpenFiles = openFiles.filter(f => f !== path);
+    setOpenFiles(newOpenFiles);
+
+    // If closing the selected file, select another one
+    if (selectedFile === path && newOpenFiles.length > 0) {
+      setSelectedFile(newOpenFiles[newOpenFiles.length - 1]);
+    }
   };
 
   const renderFileTree = () => {
@@ -122,7 +162,7 @@ export function CodeViewer({
             key={idx}
             node={node}
             selectedFile={selectedFile}
-            onSelect={setSelectedFile}
+            onSelect={handleFileSelect}
             onOpen={handleFileOpen}
           />
         ))}
@@ -285,25 +325,34 @@ export function CodeViewer({
 
         {/* Right content area - Code viewer */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* File tabs */}
-          {files.length > 1 && (
+          {/* File tabs - Only show open files */}
+          {openFiles.length > 0 && (
             <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary/50 overflow-x-auto">
               <div className="flex gap-1 min-w-max">
-                {files.map(file => (
-                  <button
-                    key={file.name}
-                    className={cn(
-                      'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2',
-                      selectedFile === file.name
-                        ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
-                        : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
-                    )}
-                    onClick={() => setSelectedFile(file.name)}
-                  >
-                    {getFileIcon(file.name)}
-                    <span>{file.name.split('/').pop()}</span>
-                  </button>
-                ))}
+                {openFiles.map(filePath => {
+                  const file = files.find(f => f.name === filePath);
+                  if (!file) return null;
+
+                  return (
+                    <button
+                      key={file.name}
+                      className={cn(
+                        'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2 group',
+                        selectedFile === file.name
+                          ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
+                          : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
+                      )}
+                      onClick={() => setSelectedFile(file.name)}
+                    >
+                      {getFileIcon(file.name)}
+                      <span>{file.name.split('/').pop()}</span>
+                      <X
+                        className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity hover:text-gits-red"
+                        onClick={(e) => handleCloseFile(file.name, e)}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
