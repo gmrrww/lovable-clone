@@ -31,9 +31,12 @@ const withRetry = async <T>(
       
       if (attempt === maxRetries) break;
       
-      // Don't retry on client errors (4xx), only server errors and timeouts
-      if (lastError.message.includes('400') || lastError.message.includes('401')) {
-        break;
+      // Don't retry on certain errors
+      if (lastError.message.includes('400') ||
+          lastError.message.includes('401') ||
+          lastError.message.includes('payment_required') ||
+          lastError.message.includes('402')) {
+        break; // Don't retry billing or auth errors
       }
       
       // Exponential backoff with jitter
@@ -96,17 +99,23 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('V0 API Error:', error);
-    
-    // Provide more detailed error information
+
+    // Provide more detailed error information with graceful fallbacks
     let errorMessage = 'Failed to process request';
     let statusCode = 500;
-    
+    let fallbackAvailable = false;
+
     if (error instanceof Error) {
-      if (error.message.includes('API key')) {
-        errorMessage = 'Invalid or missing V0_API_KEY. Please check your environment variables.';
+      if (error.message.includes('payment_required') || error.message.includes('402')) {
+        errorMessage = 'Service temporarily unavailable due to billing limits. Demo mode available.';
+        statusCode = 402;
+        fallbackAvailable = true;
+      } else if (error.message.includes('API key')) {
+        errorMessage = 'Service configuration error. Demo mode available.';
         statusCode = 401;
+        fallbackAvailable = true;
       } else if (error.message.includes('rate limit')) {
-        errorMessage = 'Rate limit exceeded. Please try again later.';
+        errorMessage = 'Service temporarily busy. Please try again in a few minutes.';
         statusCode = 429;
       } else if (error.message.includes('timed out')) {
         errorMessage = 'Request took too long to complete. Please try a simpler prompt or try again later.';
@@ -118,12 +127,27 @@ export async function POST(request: NextRequest) {
         errorMessage = 'Network error occurred. Please check your connection and try again.';
         statusCode = 503;
       } else {
-        errorMessage = `API Error: ${error.message}`;
+        errorMessage = `Service error: ${error.message}`;
+        fallbackAvailable = true;
       }
     }
-    
+
+    // For critical errors (billing, API key), provide a fallback response
+    if (fallbackAvailable && (statusCode === 402 || statusCode === 401)) {
+      return NextResponse.json({
+        id: `demo-${Date.now()}`,
+        demo: '/demo/fallback',
+        isDemoMode: true,
+        message: 'Demo mode: Your app concept has been received. Full generation requires service credits.'
+      });
+    }
+
     return NextResponse.json(
-      { error: errorMessage },
+      {
+        error: errorMessage,
+        fallbackAvailable,
+        isDemoMode: false
+      },
       { status: statusCode },
     );
   }

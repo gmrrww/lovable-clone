@@ -104,10 +104,50 @@ function MainTerminalInterface() {
 				clearTimeout(timeoutId);
 
 				if (!response.ok) {
-					throw new Error('Failed to create chat');
+					const errorData = await response.json();
+
+					// Handle graceful fallback for billing/API issues
+					if (response.status === 402 || response.status === 401) {
+						// This is a demo mode response, treat it as success
+						if (errorData.fallbackAvailable) {
+							throw new Error('Service temporarily unavailable');
+						}
+					}
+
+					throw new Error(errorData.error || 'Failed to create chat');
 				}
 
 				const chat: Chat = await response.json();
+
+				// Handle demo mode
+				if (chat.isDemoMode) {
+					setLoadingProgress(100);
+					setNeuralMode('demo');
+
+					// Show demo preview with description
+					setTimeout(() => {
+						createWindow({
+							title: `DEMO_${chat.id.slice(5, 11).toUpperCase()}`,
+							type: 'preview',
+							position: { x: 400, y: 100 },
+							size: { width: 600, height: 500 },
+							isMinimized: false,
+							isMaximized: false,
+							data: {
+								url: `${chat.demo}?description=${encodeURIComponent(description)}`,
+								chatData: {
+									id: chat.id,
+									demo: chat.demo,
+									description: description,
+									timestamp: new Date(),
+									isDemoMode: true
+								}
+							}
+						});
+					}, 1000);
+					return;
+				}
+
 				setCurrentChat(chat);
 				setTotalAppsGenerated(prev => prev + 1);
 				setLoadingProgress(100);
@@ -139,10 +179,20 @@ function MainTerminalInterface() {
 
 				// Handle different types of errors with specific messages
 				let errorMessage = 'Failed to build application';
+				let showDemoOption = false;
 
 				if (error instanceof Error) {
 					if (error.name === 'AbortError') {
 						errorMessage = 'Build request timed out. The application generation took too long. Please try with a simpler description or try again later.';
+					} else if (error.message.includes('Service temporarily unavailable')) {
+						errorMessage = 'Service is temporarily unavailable due to billing limits. Demo mode was shown instead.';
+						showDemoOption = true;
+						setNeuralMode('demo');
+						setLoadingProgress(100);
+						return; // Exit early for demo mode
+					} else if (error.message.includes('Service configuration error')) {
+						errorMessage = 'Service configuration issue. Please contact support. Demo mode available.';
+						showDemoOption = true;
 					} else if (error.message.includes('Failed to fetch')) {
 						errorMessage = 'Network error occurred. Please check your connection and try again.';
 					} else if (error.message.includes('Failed to create chat')) {
