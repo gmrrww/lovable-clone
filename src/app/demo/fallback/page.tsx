@@ -3,6 +3,96 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
 
+// Mock example code files to show what would be generated
+const MOCK_CODE_FILES = [
+  {
+    name: 'app/page.tsx',
+    content: `'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+
+export default function HomePage() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="min-h-screen p-8 bg-gradient-to-br from-slate-50 to-slate-100">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <h1 className="text-4xl font-bold">Welcome to Your App</h1>
+
+        <Card className="p-6">
+          <h2 className="text-2xl font-semibold mb-4">Interactive Counter</h2>
+          <p className="mb-4">Current count: {count}</p>
+          <Button onClick={() => setCount(count + 1)}>
+            Increment
+          </Button>
+        </Card>
+      </div>
+    </div>
+  );
+}`,
+    locked: false
+  },
+  {
+    name: 'components/ui/button.tsx',
+    content: `import { cn } from '@/lib/utils';
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'default' | 'outline' | 'ghost';
+}
+
+export function Button({
+  className,
+  variant = 'default',
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      className={cn(
+        'px-4 py-2 rounded-lg font-medium transition-colors',
+        variant === 'default' && 'bg-blue-600 hover:bg-blue-700 text-white',
+        variant === 'outline' && 'border-2 border-blue-600 text-blue-600 hover:bg-blue-50',
+        variant === 'ghost' && 'hover:bg-gray-100',
+        className
+      )}
+      {...props}
+    />
+  );
+}`,
+    locked: false
+  },
+  {
+    name: 'components/ui/card.tsx',
+    content: `import { cn } from '@/lib/utils';
+
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {}
+
+export function Card({ className, ...props }: CardProps) {
+  return (
+    <div
+      className={cn(
+        'rounded-lg border bg-white shadow-sm',
+        className
+      )}
+      {...props}
+    />
+  );
+}`,
+    locked: false
+  },
+  {
+    name: 'lib/utils.ts',
+    content: `import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}`,
+    locked: false
+  }
+];
+
 function DemoFallbackContent() {
   const searchParams = useSearchParams();
   const [description, setDescription] = useState('');
@@ -12,6 +102,25 @@ function DemoFallbackContent() {
     const desc = searchParams.get('description') || 'Your App Concept';
     setDescription(desc);
   }, [searchParams]);
+
+  // Listen for requests from parent window to send mock files
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data.action === 'requestMockFiles') {
+        // Send mock files to parent window
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            action: 'spawnCodeViewer',
+            files: MOCK_CODE_FILES,
+            title: 'DEMO_CODE'
+          }, '*');
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-green-400 font-mono p-8">

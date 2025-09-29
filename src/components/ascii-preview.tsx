@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useWindowManager } from './window-manager';
+import { createCodeFiles } from './code-viewer';
 
 interface ASCIIPreviewProps {
   url?: string;
@@ -11,6 +13,11 @@ interface ASCIIPreviewProps {
     demo: string;
     description?: string;
     timestamp?: Date;
+    files?: Array<{
+      name: string;
+      content: string;
+      locked: boolean;
+    }>;
   };
 }
 
@@ -18,6 +25,33 @@ export function ASCIIPreview({ url, className, chatData }: ASCIIPreviewProps) {
   const [iframeError, setIframeError] = useState(false);
   const [resolution, setResolution] = useState({ cols: 80, rows: 24 });
   const contentRef = useRef<HTMLDivElement>(null);
+  const { createWindow } = useWindowManager();
+
+  const handleSpawnCodeViewer = () => {
+    // Check if this is demo mode (no files available)
+    const isDemoMode = !chatData?.files || chatData.files.length === 0;
+
+    if (isDemoMode) {
+      // For demo mode, send postMessage to request mock files from iframe
+      const iframe = contentRef.current?.querySelector('iframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ action: 'requestMockFiles' }, '*');
+      }
+      return;
+    }
+
+    // For regular mode with actual files
+    const codeFiles = createCodeFiles(chatData.files);
+    createWindow({
+      title: `CODE_${chatData.id.slice(0, 6).toUpperCase()}`,
+      type: 'code',
+      position: { x: 250, y: 80 },
+      size: { width: 650, height: 500 },
+      isMinimized: false,
+      isMaximized: false,
+      data: { files: codeFiles }
+    });
+  };
 
 
   // Calculate window resolution based on container size
@@ -132,6 +166,14 @@ export function ASCIIPreview({ url, className, chatData }: ASCIIPreviewProps) {
           </div>
 
           <div className="flex items-center gap-3 text-xs text-gits-cyan/60">
+            {(url || chatData?.demo) && (
+              <button
+                onClick={handleSpawnCodeViewer}
+                className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan hover:bg-gits-cyan hover:text-gits-dark transition-colors"
+              >
+                VIEW CODE
+              </button>
+            )}
             {(url || chatData?.demo) && (
               <button
                 onClick={() => window.open(url || chatData?.demo, '_blank')}

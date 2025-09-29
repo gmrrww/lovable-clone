@@ -183,7 +183,8 @@ function MainTerminalInterface() {
 								id: chat.id,
 								demo: chat.demo,
 								description: description,
-								timestamp: new Date()
+								timestamp: new Date(),
+								files: chat.files
 							}
 						}
 					});
@@ -257,7 +258,8 @@ function MainTerminalInterface() {
 					  		id: currentChat.id,
 					  		demo: currentChat.demo,
 					  		description: 'Manual spawn',
-					  		timestamp: new Date()
+					  		timestamp: new Date(),
+					  		files: currentChat.files
 					  	}
 					  } : {}
 			});
@@ -338,6 +340,29 @@ function MainTerminalInterface() {
 			setInitialized(true);
 		}
 	}, [initialized, createWindow, addLog]);
+
+	// Listen for postMessage from demo fallback iframe to spawn code viewer
+	useEffect(() => {
+		const handleMessage = (event: MessageEvent) => {
+			// Handle messages from demo fallback page
+			if (event.data.action === 'spawnCodeViewer' && event.data.files) {
+				addLog('info', 'window', 'Spawning code viewer with demo files');
+				const codeFiles = createCodeFiles(event.data.files);
+				createWindow({
+					title: event.data.title || 'CODE_VIEWER',
+					type: 'code',
+					position: { x: 250, y: 80 },
+					size: { width: 650, height: 500 },
+					isMinimized: false,
+					isMaximized: false,
+					data: { files: codeFiles }
+				});
+			}
+		};
+
+		window.addEventListener('message', handleMessage);
+		return () => window.removeEventListener('message', handleMessage);
+	}, [createWindow, addLog]);
 
 	return (
 		<CyberpunkBackground className="h-screen dark gits-theme relative overflow-hidden">

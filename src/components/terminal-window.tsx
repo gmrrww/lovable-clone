@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, ReactNode } from 'react';
+import { useRef, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useWindowManager, WindowConfig } from './window-manager';
 import { cn } from '@/lib/utils';
 
@@ -21,45 +21,71 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
 
   const isFocused = focusedWindowId === window.id;
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (isDragging && !window.isMaximized) {
-        const newX = e.clientX - dragStart.x;
-        const newY = e.clientY - dragStart.y;
+  // Memoized mouse move handler to prevent recreation
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (isDragging && !window.isMaximized) {
+      const newX = e.clientX - dragStart.x;
+      const newY = e.clientY - dragStart.y;
 
-        updateWindow(window.id, {
-          position: { x: Math.max(0, newX), y: Math.max(0, newY) }
-        });
-      }
+      updateWindow(window.id, {
+        position: { x: Math.max(0, newX), y: Math.max(0, newY) }
+      });
+    }
 
-      if (isResizing && !window.isMaximized) {
-        const deltaX = e.clientX - resizeStart.x;
-        const deltaY = e.clientY - resizeStart.y;
+    if (isResizing && !window.isMaximized) {
+      e.preventDefault();
+      const deltaX = e.clientX - resizeStart.x;
+      const deltaY = e.clientY - resizeStart.y;
 
-        const newWidth = Math.max(300, resizeStart.width + deltaX);
-        const newHeight = Math.max(200, resizeStart.height + deltaY);
+      // Calculate new dimensions with min/max bounds
+      const maxWidth = globalThis.innerWidth - 100;
+      const maxHeight = globalThis.innerHeight - 100;
+      const newWidth = Math.min(maxWidth, Math.max(300, resizeStart.width + deltaX));
+      const newHeight = Math.min(maxHeight, Math.max(200, resizeStart.height + deltaY));
 
-        updateWindow(window.id, {
-          size: { width: newWidth, height: newHeight }
-        });
-      }
-    };
+      updateWindow(window.id, {
+        size: { width: newWidth, height: newHeight }
+      });
+    }
+  }, [isDragging, isResizing, dragStart, resizeStart, window.id, window.isMaximized, updateWindow]);
 
-    const handleMouseUp = () => {
+  // Memoized mouse up handler
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+    setIsResizing(false);
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }, []);
+
+  // Memoized escape handler to cancel resize/drag
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Escape' && (isDragging || isResizing)) {
       setIsDragging(false);
       setIsResizing(false);
-    };
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+  }, [isDragging, isResizing]);
 
+  useEffect(() => {
     if (isDragging || isResizing) {
+      // Set global cursor and prevent text selection
+      document.body.style.cursor = isResizing ? 'se-resize' : 'move';
+      document.body.style.userSelect = 'none';
+
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('keydown', handleKeyDown);
     }
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     };
-  }, [isDragging, isResizing, dragStart, resizeStart, window.id, window.isMaximized, updateWindow]);
+  }, [isDragging, isResizing, handleMouseMove, handleMouseUp, handleKeyDown]);
 
   const handleHeaderMouseDown = (e: React.MouseEvent) => {
     // Don't start dragging if clicking on window control buttons
@@ -81,8 +107,10 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
   };
 
   const handleResizeMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
     if (!window.isMaximized) {
+      focusWindow(window.id);
       setIsResizing(true);
       setResizeStart({
         x: e.clientX,
@@ -110,6 +138,13 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
         height: window.size.height
       };
 
+  const handleWindowClick = () => {
+    // Focus window on any click within it, but not during resize/drag
+    if (!isFocused && !isDragging && !isResizing) {
+      focusWindow(window.id);
+    }
+  };
+
   return (
     <div
       ref={windowRef}
@@ -126,7 +161,8 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
         zIndex: window.zIndex,
         userSelect: (isDragging || isResizing) ? 'none' : undefined,
       }}
-      onMouseDown={() => focusWindow(window.id)}
+      onMouseDown={handleWindowClick}
+      onClick={handleWindowClick}
     >
       {/* Window Header */}
       <div
@@ -222,10 +258,14 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
       {/* Resize Handle */}
       {!window.isMaximized && (
         <div
-          className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize bg-gits-cyan/20 hover:bg-gits-cyan/40 transition-colors"
+          className={cn(
+            'absolute bottom-0 right-0 w-6 h-6 cursor-se-resize transition-colors z-10',
+            'bg-gits-cyan/20 hover:bg-gits-cyan/40',
+            isResizing && 'bg-gits-cyan/60'
+          )}
           onMouseDown={handleResizeMouseDown}
         >
-          <div className="absolute bottom-1 right-1 w-2 h-2 border-b-2 border-r-2 border-gits-cyan/60" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-gits-cyan/80" />
         </div>
       )}
 
