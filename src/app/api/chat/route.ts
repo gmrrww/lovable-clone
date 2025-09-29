@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v0 } from 'v0-sdk';
 
+// Configure the runtime for longer timeouts
+export const runtime = 'nodejs';
+export const maxDuration = 300; // 5 minutes
+
 // Timeout wrapper for API calls
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> => {
   return Promise.race([
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
             chatId: chatId,
             message,
           }),
-          240000 // 4 minutes timeout
+          280000 // 4 minutes 40 seconds timeout
         )
       );
     } else {
@@ -78,7 +82,7 @@ export async function POST(request: NextRequest) {
             },
             system: 'You are an expert frontend developer. Create modern, responsive, and accessible React components using Tailwind CSS. Focus on clean design, proper TypeScript typing, and best practices.',
           }),
-          240000 // 4 minutes timeout
+          280000 // 4 minutes 40 seconds timeout
         )
       );
     }

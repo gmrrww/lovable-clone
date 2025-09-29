@@ -22,7 +22,7 @@ interface Chat {
 }
 
 function MainTerminalInterface() {
-	const { createWindow, windows, focusWindow } = useWindowManager();
+	const { createWindow, windows, focusWindow, closeWindow } = useWindowManager();
 	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +31,7 @@ function MainTerminalInterface() {
 	const [neuralMode, setNeuralMode] = useState<'idle' | 'thinking' | 'processing' | 'complete'>('idle');
 	const [showShortcuts, setShowShortcuts] = useState(false);
 	const [initialized, setInitialized] = useState(false);
+	const [activeProcesses, setActiveProcesses] = useState(0);
 
 	// Simulate loading progress with natural progression
 	useEffect(() => {
@@ -69,8 +70,25 @@ function MainTerminalInterface() {
 			if (!description) return;
 
 			setIsLoading(true);
+			setActiveProcesses(prev => prev + 1);
+			setLoadingProgress(10);
+			setNeuralMode('processing');
+
+			// Progress simulation during build
+			const progressInterval = setInterval(() => {
+				setLoadingProgress(prev => {
+					if (prev < 90) {
+						return prev + Math.random() * 5; // Slowly increase progress
+					}
+					return prev;
+				});
+			}, 2000);
 
 			try {
+				// Create AbortController for timeout handling
+				const controller = new AbortController();
+				const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
+
 				const response = await fetch('/api/chat', {
 					method: 'POST',
 					headers: {
@@ -80,7 +98,10 @@ function MainTerminalInterface() {
 						message: description,
 						chatId: currentChat?.id,
 					}),
+					signal: controller.signal,
 				});
+
+				clearTimeout(timeoutId);
 
 				if (!response.ok) {
 					throw new Error('Failed to create chat');
@@ -115,8 +136,30 @@ function MainTerminalInterface() {
 
 			} catch (error) {
 				console.error('Error:', error);
+
+				// Handle different types of errors with specific messages
+				let errorMessage = 'Failed to build application';
+
+				if (error instanceof Error) {
+					if (error.name === 'AbortError') {
+						errorMessage = 'Build request timed out. The application generation took too long. Please try with a simpler description or try again later.';
+					} else if (error.message.includes('Failed to fetch')) {
+						errorMessage = 'Network error occurred. Please check your connection and try again.';
+					} else if (error.message.includes('Failed to create chat')) {
+						errorMessage = 'Server error occurred during build. Please try again.';
+					}
+				}
+
+				// Show error to user through neural mode
+				setNeuralMode('error');
+				setLoadingProgress(0);
+
+				// You could also add a toast notification or other UI feedback here
+				console.error('Build error:', errorMessage);
 			} finally {
+				clearInterval(progressInterval);
 				setIsLoading(false);
+				setActiveProcesses(prev => Math.max(0, prev - 1));
 			}
 		} else if (cmd === 'spawn') {
 			const windowType = args[0] as 'process' | 'neural' | 'code' | 'preview';
@@ -154,6 +197,36 @@ function MainTerminalInterface() {
 					  	}
 					  } : {}
 			});
+		} else if (cmd === 'kill') {
+			const windowId = args[0];
+			if (!windowId) return;
+
+			// Find window by ID or title
+			const windowToKill = windows.find(w =>
+				w.id === windowId ||
+				w.title === windowId ||
+				w.title.toLowerCase().includes(windowId.toLowerCase()) ||
+				w.id.includes(windowId)
+			);
+
+			if (windowToKill) {
+				closeWindow(windowToKill.id);
+			}
+		} else if (cmd === 'focus') {
+			const windowId = args[0];
+			if (!windowId) return;
+
+			// Find window by ID or title
+			const windowToFocus = windows.find(w =>
+				w.id === windowId ||
+				w.title === windowId ||
+				w.title.includes(windowId.toUpperCase()) ||
+				w.id.includes(windowId)
+			);
+
+			if (windowToFocus) {
+				focusWindow(windowToFocus.id);
+			}
 		}
 	};
 
@@ -191,14 +264,14 @@ function MainTerminalInterface() {
 			<div className="absolute top-0 left-0 right-0 h-10 bg-gits-dark-secondary border-b border-gits-cyan/30 flex items-center justify-between px-4 z-50">
 				<div className="flex items-center gap-4">
 					<h1 className="text-sm font-bold text-gits-cyan neon-text tracking-wider">
-						SMXTH NEURAL INTERFACE v2.0.5
+						Q NEURAL INTERFACE v2.0.5
 					</h1>
 					<div className="flex items-center gap-3">
 						<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono">
 							WINDOWS: {windows.length}
 						</div>
 						<div className="px-2 py-1 bg-gits-dark border border-gits-amber text-gits-amber text-xs font-mono">
-							PROC: {windows.filter(w => w.type === 'process').length}
+							PROC: {activeProcesses}
 						</div>
 					</div>
 				</div>
@@ -224,6 +297,7 @@ function MainTerminalInterface() {
 								onCommand={handleTerminalCommand}
 								isLoading={isLoading}
 								loadingProgress={loadingProgress}
+								windows={windows}
 								className="h-full"
 							/>
 						)}
