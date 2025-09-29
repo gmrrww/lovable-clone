@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ASCIIPreviewProps {
@@ -21,6 +21,8 @@ export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCII
   const [content, setContent] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [iframeError, setIframeError] = useState(false);
+  const [resolution, setResolution] = useState({ cols: 80, rows: 24 });
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const generateASCIIArt = (text: string) => {
     // Simple ASCII art generator for UI mockups
@@ -283,6 +285,37 @@ FEATURES:
 STATUS: DEPLOYED & READY`;
   }, [url, chatData]);
 
+  // Calculate terminal resolution based on container size
+  useEffect(() => {
+    const updateResolution = () => {
+      if (contentRef.current) {
+        const container = contentRef.current;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        // Approximate character dimensions for monospace font
+        // Assuming font-size of 0.875rem (14px) and line-height of 1.5
+        const charWidth = 8.4; // average width for monospace character at 14px
+        const lineHeight = 21; // line height at 14px with 1.5 multiplier
+
+        const cols = Math.floor(width / charWidth);
+        const rows = Math.floor(height / lineHeight);
+
+        setResolution({ cols, rows });
+      }
+    };
+
+    // Update on mount and resize
+    updateResolution();
+
+    const resizeObserver = new ResizeObserver(updateResolution);
+    if (contentRef.current) {
+      resizeObserver.observe(contentRef.current);
+    }
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
   useEffect(() => {
     // Always show content, even without URL
     setIsLoading(true);
@@ -524,7 +557,7 @@ STATUS: DEPLOYED & READY`;
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-4 scan-lines">
+      <div ref={contentRef} className="flex-1 overflow-auto p-4 scan-lines">
         {renderContent()}
       </div>
 
@@ -532,7 +565,7 @@ STATUS: DEPLOYED & READY`;
       <div className="border-t border-gits-cyan/30 p-2 bg-gits-dark-secondary text-xs text-gits-cyan/60 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <span>🖥️ ASCII TERMINAL RENDERER</span>
-          <span>📊 RESOLUTION: 80x24</span>
+          <span>📊 RESOLUTION: {resolution.cols}x{resolution.rows}</span>
         </div>
         <div className="flex items-center gap-2">
           <span>STATUS: {isLoading ? 'RENDERING' : error ? 'ERROR' : 'READY'}</span>
