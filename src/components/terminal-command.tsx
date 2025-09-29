@@ -1,0 +1,370 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { SystemStatus, ProgressBar } from '@/components/ui/terminal';
+
+interface Command {
+  input: string;
+  output: string[];
+  timestamp: Date;
+  status: 'success' | 'error' | 'info';
+}
+
+interface TerminalCommandProps {
+  onCommand?: (command: string) => Promise<void>;
+  isLoading?: boolean;
+  loadingProgress?: number;
+  className?: string;
+}
+
+const WELCOME_SEQUENCE = [
+  "SMXTH NEURAL INTERFACE v2.0.5",
+  "Copyright (c) 2045 Section 9",
+  "",
+  "Establishing secure connection...",
+  "Neural link verified ✓",
+  "Quantum encryption active ✓",
+  "Ghost protocol engaged ✓",
+  "",
+  "TYPE 'help' FOR AVAILABLE COMMANDS",
+  ""
+];
+
+const COMMAND_HELP = {
+  help: "Display available commands",
+  build: "Generate an application: build [description]",
+  status: "Show system status and statistics",
+  preview: "Toggle preview mode",
+  clear: "Clear terminal output",
+  exit: "Disconnect from neural interface",
+  ls: "List recent projects",
+  cat: "Display project details: cat [project-id]",
+  ping: "Test neural connection",
+  whoami: "Display current user information"
+};
+
+export function TerminalCommand({
+  onCommand,
+  isLoading = false,
+  loadingProgress = 0,
+  className
+}: TerminalCommandProps) {
+  const [commands, setCommands] = useState<Command[]>([]);
+  const [currentInput, setCurrentInput] = useState('');
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [showWelcome] = useState(true);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const [cursorPosition, setCursorPosition] = useState(0);
+
+  // Auto-focus input
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
+
+  // Update cursor position when input changes
+  useEffect(() => {
+    if (inputRef.current) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.font = '14px "Fira Code", "JetBrains Mono", monospace';
+        const width = ctx.measureText(currentInput).width;
+        setCursorPosition(width);
+      }
+    }
+  }, [currentInput]);
+
+  // Scroll to bottom when new commands are added
+  useEffect(() => {
+    if (terminalRef.current) {
+      terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
+    }
+  }, [commands]);
+
+  const processCommand = async (input: string) => {
+    const trimmedInput = input.trim().toLowerCase();
+    const [command, ...args] = trimmedInput.split(' ');
+
+    // Add to command history
+    setCommandHistory(prev => [...prev, input]);
+    setHistoryIndex(-1);
+
+    let output: string[] = [];
+    let status: 'success' | 'error' | 'info' = 'success';
+
+    switch (command) {
+      case 'help':
+        output = [
+          "AVAILABLE COMMANDS:",
+          "",
+          ...Object.entries(COMMAND_HELP).map(([cmd, desc]) =>
+            `  ${cmd.padEnd(12)} - ${desc}`
+          ),
+          ""
+        ];
+        break;
+
+      case 'clear':
+        setCommands([]);
+        return;
+
+      case 'build':
+        if (args.length === 0) {
+          output = ["ERROR: Missing application description", "Usage: build [description]"];
+          status = 'error';
+        } else {
+          const description = args.join(' ');
+          output = [
+            `Initiating build process for: "${description}"`,
+            "Analyzing requirements...",
+            "Allocating neural resources...",
+            "Stand by for generation..."
+          ];
+          if (onCommand) {
+            await onCommand(`build ${description}`);
+          }
+        }
+        break;
+
+      case 'status':
+        output = [
+          "SYSTEM STATUS REPORT:",
+          "━━━━━━━━━━━━━━━━━━━━",
+          `Neural Link: ACTIVE`,
+          `Quantum State: STABLE`,
+          `Ghost Protocol: ENGAGED`,
+          `Security Level: MAXIMUM`,
+          `Uptime: ${Math.floor(Math.random() * 999)}h ${Math.floor(Math.random() * 60)}m`,
+          `Memory Usage: ${Math.floor(Math.random() * 80) + 20}%`,
+          `Processing Power: ${Math.floor(Math.random() * 40) + 60}%`,
+          ""
+        ];
+        break;
+
+      case 'ping':
+        const latency = Math.floor(Math.random() * 20) + 5;
+        output = [
+          `PING neural-interface.section9.net`,
+          `64 bytes from 192.168.1.1: icmp_seq=1 time=${latency}ms`,
+          `Connection quality: ${latency < 10 ? 'EXCELLENT' : latency < 20 ? 'GOOD' : 'FAIR'}`,
+          ""
+        ];
+        break;
+
+      case 'whoami':
+        output = [
+          "USER PROFILE:",
+          "━━━━━━━━━━━━",
+          `Identity: Anonymous`,
+          `Clearance: Level 9`,
+          `Division: Public Security Section 9`,
+          `Neural Type: Enhanced`,
+          `Ghost Line: Active`,
+          ""
+        ];
+        break;
+
+      case 'ls':
+        output = [
+          "RECENT PROJECTS:",
+          "━━━━━━━━━━━━━━━",
+          `proj_001    2024-12-28    landing-page     COMPLETED`,
+          `proj_002    2024-12-28    game-interface   ACTIVE`,
+          `proj_003    2024-12-27    dashboard        COMPLETED`,
+          `proj_004    2024-12-27    chatbot          COMPLETED`,
+          ""
+        ];
+        break;
+
+      case 'cat':
+        if (args.length === 0) {
+          output = ["ERROR: Missing project ID", "Usage: cat [project-id]"];
+          status = 'error';
+        } else {
+          output = [
+            `PROJECT: ${args[0]}`,
+            "━━━━━━━━━━━━━━━━━━━━",
+            `Status: COMPLETED`,
+            `Type: Web Application`,
+            `Framework: React/Next.js`,
+            `Components: 12`,
+            `Lines of Code: 2,847`,
+            `Build Size: 156KB`,
+            `Performance Score: 98/100`,
+            ""
+          ];
+        }
+        break;
+
+      case 'exit':
+        output = [
+          "Terminating neural connection...",
+          "Ghost protocol disengaged",
+          "Connection closed",
+          ""
+        ];
+        // Could trigger a logout or redirect
+        break;
+
+      case '':
+        return; // Empty command, do nothing
+
+      default:
+        output = [
+          `Command not found: ${command}`,
+          "Type 'help' for available commands",
+          ""
+        ];
+        status = 'error';
+        break;
+    }
+
+    // Add command and output to history
+    const newCommand: Command = {
+      input,
+      output,
+      timestamp: new Date(),
+      status
+    };
+
+    setCommands(prev => [...prev, newCommand]);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (currentInput.trim()) {
+        processCommand(currentInput);
+        setCurrentInput('');
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (commandHistory.length > 0) {
+        const newIndex = historyIndex === -1 ? commandHistory.length - 1 : Math.max(0, historyIndex - 1);
+        setHistoryIndex(newIndex);
+        setCurrentInput(commandHistory[newIndex]);
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex !== -1) {
+        const newIndex = Math.min(commandHistory.length - 1, historyIndex + 1);
+        if (newIndex === commandHistory.length - 1) {
+          setHistoryIndex(-1);
+          setCurrentInput('');
+        } else {
+          setHistoryIndex(newIndex);
+          setCurrentInput(commandHistory[newIndex]);
+        }
+      }
+    }
+  };
+
+  return (
+    <div className={`h-full flex flex-col ${className}`}>
+      {/* Terminal Output */}
+      <div
+        ref={terminalRef}
+        className="flex-1 overflow-y-auto p-4 bg-gits-dark font-mono text-sm space-y-2 scan-lines"
+      >
+        {/* Welcome sequence */}
+        {showWelcome && (
+          <div className="mb-4">
+            {WELCOME_SEQUENCE.map((line, i) => (
+              <div key={i} className="boot-text" style={{ animationDelay: `${i * 0.1}s` }}>
+                {line === "" ? (
+                  <div className="h-4" />
+                ) : line.includes('✓') ? (
+                  <span className="text-gits-green">{line}</span>
+                ) : line.includes('v2.0.5') ? (
+                  <span className="text-gits-cyan neon-text font-bold">{line}</span>
+                ) : line.includes('Copyright') ? (
+                  <span className="text-gits-cyan/60">{line}</span>
+                ) : (
+                  <span className="text-gits-cyan">{line}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Command history */}
+        {commands.map((cmd, i) => (
+          <div key={i} className="space-y-1">
+            {/* Input command */}
+            <div className="flex items-center space-x-2">
+              <span className="text-gits-green">root@smxth:~$</span>
+              <span className="text-gits-cyan">{cmd.input}</span>
+            </div>
+
+            {/* Command output */}
+            <div className="ml-4 space-y-1">
+              {cmd.output.map((line, j) => (
+                <div key={j} className={`
+                  ${cmd.status === 'error' ? 'text-gits-red' :
+                    cmd.status === 'info' ? 'text-gits-amber' :
+                    'text-gits-cyan'}
+                  ${line.includes('━') ? 'text-gits-cyan/40' : ''}
+                  ${line.includes('✓') ? 'text-gits-green' : ''}
+                  ${line.includes('ERROR') ? 'text-gits-red font-bold' : ''}
+                `}>
+                  {line || <div className="h-4" />}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* Loading state */}
+        {isLoading && (
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <span className="text-gits-green">root@smxth:~$</span>
+              <span className="text-gits-cyan">Processing neural patterns...</span>
+            </div>
+            <div className="ml-4 space-y-2">
+              <SystemStatus status="LOADING" />
+              <ProgressBar value={loadingProgress} label="NEURAL SYNTHESIS" />
+              <div className="text-gits-amber animate-pulse">
+                ▓ Analyzing quantum states...
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Input area */}
+      <div className="border-t border-gits-cyan/30 p-4 bg-gits-dark-secondary">
+        <div className="flex items-center space-x-2">
+          <span className="text-gits-green font-mono">root@smxth:~$</span>
+          <div className="flex-1 relative">
+            <input
+              ref={inputRef}
+              type="text"
+              value={currentInput}
+              onChange={(e) => setCurrentInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              className="w-full bg-transparent border-none outline-none text-transparent font-mono placeholder-gits-cyan/50"
+              placeholder="Enter command..."
+              disabled={isLoading}
+            />
+            <div className="absolute top-0 left-0 pointer-events-none text-gits-cyan font-mono flex">
+              <span>{currentInput}</span>
+              <span className="terminal-cursor">█</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between text-xs">
+          <SystemStatus status={isLoading ? "LOADING" : "ONLINE"} />
+          <span className="text-gits-cyan/60 font-mono">
+            ESC: history | TAB: autocomplete | CTRL+C: interrupt
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

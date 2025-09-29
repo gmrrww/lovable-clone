@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "smxth - AI App Generator | Generate Apps with AI",
-  description: "Transform your ideas into working applications using AI. smxth combines artificial intelligence with retro 8-bit aesthetics to generate custom apps, games, and websites from simple text prompts. No coding required.",
+  title: "SMXTH Neural Interface | Ghost in the Shell AI",
+  description: "Enter the cyberpunk neural interface. SMXTH combines advanced AI with Ghost in the Shell aesthetics to generate applications through terminal commands. Experience the future of development.",
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: "smxth - AI App Generator",
-    description: "Transform your ideas into working applications using AI. Generate custom apps, games, and websites from simple text prompts with retro 8-bit aesthetics.",
+    title: "SMXTH Neural Interface",
+    description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
     url: '/',
     siteName: 'smxth',
     images: [
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "smxth - AI App Generator",
-    description: "Transform your ideas into working applications using AI. Generate custom apps, games, and websites from simple text prompts.",
+    title: "SMXTH Neural Interface",
+    description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
     images: ['/twitter-image.png'],
     creator: '@smxth',
   },
@@ -90,9 +90,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gits-dark text-gits-cyan`}
       >
         {children}
         <Analytics />

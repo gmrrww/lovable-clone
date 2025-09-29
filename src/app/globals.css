@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -77,40 +78,50 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Ghost in the Shell Cyberpunk Colors */
+  --gits-dark: #0a0a0a;
+  --gits-dark-secondary: #141414;
+  --gits-cyan: #00FFD1;
+  --gits-green: #00FF66;
+  --gits-amber: #FFB000;
+  --gits-red: #FF3366;
+  --gits-purple: #CC66FF;
+  --gits-blue: #0099FF;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: var(--gits-dark);
+  --foreground: var(--gits-cyan);
+  --card: var(--gits-dark-secondary);
+  --card-foreground: var(--gits-cyan);
+  --popover: var(--gits-dark-secondary);
+  --popover-foreground: var(--gits-cyan);
+  --primary: var(--gits-cyan);
+  --primary-foreground: var(--gits-dark);
+  --secondary: var(--gits-dark-secondary);
+  --secondary-foreground: var(--gits-green);
+  --muted: var(--gits-dark-secondary);
+  --muted-foreground: #666;
+  --accent: var(--gits-purple);
+  --accent-foreground: var(--gits-dark);
+  --destructive: var(--gits-red);
+  --border: var(--gits-cyan);
+  --input: var(--gits-dark-secondary);
+  --ring: var(--gits-cyan);
+  --chart-1: var(--gits-cyan);
+  --chart-2: var(--gits-green);
+  --chart-3: var(--gits-purple);
+  --chart-4: var(--gits-amber);
+  --chart-5: var(--gits-blue);
+  --sidebar: var(--gits-dark-secondary);
+  --sidebar-foreground: var(--gits-cyan);
+  --sidebar-primary: var(--gits-cyan);
+  --sidebar-primary-foreground: var(--gits-dark);
+  --sidebar-accent: var(--gits-purple);
+  --sidebar-accent-foreground: var(--gits-dark);
+  --sidebar-border: var(--gits-cyan);
+  --sidebar-ring: var(--gits-cyan);
 }
 
 @layer base {
@@ -130,4 +141,184 @@
     monospace;
   line-height: 1.6;
   letter-spacing: 1px;
+}
+
+/* Ghost in the Shell Cyberpunk Theme */
+.gits-theme {
+  font-family: 'Fira Code', 'JetBrains Mono', monospace;
+}
+
+/* Cyberpunk Color Utilities */
+.text-gits-cyan { color: var(--gits-cyan); }
+.text-gits-green { color: var(--gits-green); }
+.text-gits-amber { color: var(--gits-amber); }
+.text-gits-red { color: var(--gits-red); }
+.text-gits-purple { color: var(--gits-purple); }
+.text-gits-blue { color: var(--gits-blue); }
+.bg-gits-dark { background-color: var(--gits-dark); }
+.bg-gits-dark-secondary { background-color: var(--gits-dark-secondary); }
+.border-gits-cyan { border-color: var(--gits-cyan); }
+
+/* CRT/Terminal Effects */
+@keyframes scan-lines {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.scan-lines::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gits-cyan), transparent);
+  animation: scan-lines 3s linear infinite;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Glitch Effect */
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+.glitch {
+  position: relative;
+  animation: glitch 0.3s infinite;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch::before {
+  color: var(--gits-red);
+  z-index: -1;
+  animation: glitch 0.3s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+}
+
+.glitch::after {
+  color: var(--gits-cyan);
+  z-index: -2;
+  animation: glitch 0.3s infinite reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+}
+
+/* Matrix Rain Effect */
+@keyframes matrix-rain {
+  0% { transform: translateY(-100vh); opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+.matrix-rain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.matrix-drop {
+  position: absolute;
+  top: -100px;
+  font-family: 'Fira Code', monospace;
+  font-size: 14px;
+  color: var(--gits-green);
+  animation: matrix-rain 3s linear infinite;
+  opacity: 0.7;
+}
+
+/* Neon Glow Effects */
+.neon-glow {
+  box-shadow:
+    0 0 5px var(--gits-cyan),
+    0 0 10px var(--gits-cyan),
+    0 0 15px var(--gits-cyan),
+    0 0 20px var(--gits-cyan);
+}
+
+.neon-text {
+  text-shadow:
+    0 0 5px var(--gits-cyan),
+    0 0 10px var(--gits-cyan),
+    0 0 15px var(--gits-cyan),
+    0 0 20px var(--gits-cyan);
+}
+
+/* Holographic Effect */
+.holographic {
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(0, 255, 209, 0.1) 50%,
+    transparent 70%
+  );
+  background-size: 200% 200%;
+  animation: holographic 3s ease-in-out infinite;
+}
+
+@keyframes holographic {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Terminal Cursor */
+@keyframes cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.terminal-cursor {
+  animation: cursor-blink 1s infinite;
+}
+
+/* Style the native input cursor as a block */
+.terminal-input {
+  caret-shape: block !important;
+  -webkit-caret-shape: block !important;
+}
+
+/* Alternative approach using pseudo-element for block cursor simulation */
+@supports not (caret-shape: block) {
+  .terminal-input {
+    caret-color: transparent !important;
+    position: relative;
+  }
+
+  .terminal-input:focus + .terminal-block-cursor {
+    display: inline-block;
+    width: 0.6ch;
+    height: 1.2em;
+    background-color: var(--gits-cyan);
+    position: absolute;
+    animation: cursor-blink 1s infinite;
+    pointer-events: none;
+  }
+}
+
+/* Boot Sequence */
+@keyframes boot-text {
+  0% { opacity: 0; transform: translateX(-10px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.boot-text {
+  animation: boot-text 0.5s ease-out forwards;
 }
