@@ -20,6 +20,11 @@ interface Chat {
 	id: string;
 	demo: string;
 	isDemoMode?: boolean;
+	files?: Array<{
+		name: string;
+		content: string;
+		locked: boolean;
+	}>;
 }
 
 function MainTerminalInterface() {
@@ -245,7 +250,7 @@ function MainTerminalInterface() {
 				size: sizes[windowType],
 				isMinimized: false,
 				isMaximized: false,
-				data: windowType === 'code' && currentChat ? { files: createCodeFiles(currentChat) } :
+				data: windowType === 'code' && currentChat ? { files: createCodeFiles(currentChat.files) } :
 					  windowType === 'preview' && currentChat ? {
 					  	url: currentChat.demo,
 					  	chatData: {

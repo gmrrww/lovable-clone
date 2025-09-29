@@ -90,12 +90,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Type assertion for v0 SDK response
-    const chatResponse = chat as { id: string; demo: string };
-    
+    // Type assertion for v0 SDK response with proper typing
+    const chatResponse = chat as {
+      id: string;
+      demo?: string;
+      latestVersion?: {
+        demoUrl?: string;
+        files?: Array<{
+          name: string;
+          content: string;
+          locked: boolean;
+        }>;
+      };
+    };
+
+    // Extract demo URL and files from latest version
+    const demoUrl = chatResponse.latestVersion?.demoUrl || chatResponse.demo || '';
+    const files = chatResponse.latestVersion?.files || [];
+
     return NextResponse.json({
       id: chatResponse.id,
-      demo: chatResponse.demo,
+      demo: demoUrl,
+      files: files,
     });
   } catch (error) {
     console.error('V0 API Error:', error);

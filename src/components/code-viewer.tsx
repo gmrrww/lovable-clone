@@ -292,55 +292,33 @@ export function CodeViewer({
   );
 }
 
-// Example usage helper
-export const createCodeFiles = (chatResult: { demo?: string; id?: string }): CodeFile[] => {
-  // This would parse the v0 result and extract code files
-  // For now, return mock data
-  if (!chatResult?.demo) return [];
+// Helper to detect language from file extension
+const getLanguageFromFilename = (filename: string): string => {
+  const ext = filename.split('.').pop()?.toLowerCase();
+  switch (ext) {
+    case 'tsx': return 'tsx';
+    case 'ts': return 'ts';
+    case 'jsx': return 'jsx';
+    case 'js': return 'js';
+    case 'css': return 'css';
+    case 'scss': return 'scss';
+    case 'json': return 'json';
+    case 'md': return 'md';
+    case 'html': return 'html';
+    default: return 'text';
+  }
+};
 
-  return [
-    {
-      name: 'components/App.tsx',
-      content: `import React from 'react';
-import { Button } from './ui/button';
+// Convert v0 API files to CodeFile format
+export const createCodeFiles = (
+  files?: Array<{ name: string; content: string; locked: boolean }>
+): CodeFile[] => {
+  if (!files || files.length === 0) return [];
 
-export default function App() {
-  return (
-    <div className="p-4">
-      <h1>Generated Component</h1>
-      <Button>Click me</Button>
-    </div>
-  );
-}`,
-      language: 'tsx',
-      size: 256
-    },
-    {
-      name: 'components/ui/button.tsx',
-      content: `import React from 'react';
-import { cn } from '@/lib/utils';
-
-interface ButtonProps {
-  children: React.ReactNode;
-  onClick?: () => void;
-  className?: string;
-}
-
-export function Button({ children, onClick, className }: ButtonProps) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600",
-        className
-      )}
-    >
-      {children}
-    </button>
-  );
-}`,
-      language: 'tsx',
-      size: 512
-    }
-  ];
+  return files.map(file => ({
+    name: file.name,
+    content: file.content,
+    language: getLanguageFromFilename(file.name),
+    size: new Blob([file.content]).size, // Calculate actual byte size
+  }));
 };

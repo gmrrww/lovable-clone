@@ -386,32 +386,7 @@ STATUS: DEPLOYED & READY`;
       <div className="border-b border-gits-cyan/30 p-3 bg-gits-dark-secondary">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="px-2 py-1 bg-gits-dark border border-gits-orange text-gits-orange text-xs">
-              ASCII PREVIEW
-            </div>
             <div className="flex gap-1">
-              <button
-                className={cn(
-                  'px-2 py-1 text-xs border transition-colors',
-                  previewMode === 'ascii'
-                    ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
-                    : 'border-gits-cyan/40 text-gits-cyan/60 hover:border-gits-cyan/70'
-                )}
-                onClick={() => setPreviewMode('ascii')}
-              >
-                MINIMAL
-              </button>
-              <button
-                className={cn(
-                  'px-2 py-1 text-xs border transition-colors',
-                  previewMode === 'html'
-                    ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
-                    : 'border-gits-cyan/40 text-gits-cyan/60 hover:border-gits-cyan/70'
-                )}
-                onClick={() => setPreviewMode('html')}
-              >
-                DETAILED
-              </button>
               <button
                 className={cn(
                   'px-2 py-1 text-xs border transition-colors',
@@ -459,7 +434,6 @@ STATUS: DEPLOYED & READY`;
       {/* Footer */}
       <div className="border-t border-gits-cyan/30 p-2 bg-gits-dark-secondary text-xs text-gits-cyan/60 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <span>🖥️ ASCII TERMINAL RENDERER</span>
           <span>📊 RESOLUTION: {resolution.cols}x{resolution.rows}</span>
         </div>
         <div className="flex items-center gap-2">
