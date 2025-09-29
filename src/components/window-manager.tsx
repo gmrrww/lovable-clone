@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
 
 export interface WindowConfig {
   id: string;
@@ -11,7 +11,7 @@ export interface WindowConfig {
   zIndex: number;
   isMinimized: boolean;
   isMaximized: boolean;
-  data?: any;
+  data?: Record<string, unknown>;
 }
 
 interface WindowManagerContextType {
@@ -44,6 +44,7 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
   const [windows, setWindows] = useState<WindowConfig[]>([]);
   const [focusedWindowId, setFocusedWindowId] = useState<string | null>(null);
   const [nextZIndex, setNextZIndex] = useState(1000);
+  const nextWindowIdRef = useRef(1001);
 
   const getNextZIndex = useCallback(() => {
     setNextZIndex(prev => prev + 1);
@@ -51,7 +52,9 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
   }, [nextZIndex]);
 
   const createWindow = useCallback((config: Omit<WindowConfig, 'id' | 'zIndex'>) => {
-    const id = `window-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const id = nextWindowIdRef.current.toString();
+    nextWindowIdRef.current += 1;
+
     const newWindow: WindowConfig = {
       ...config,
       id,

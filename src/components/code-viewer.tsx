@@ -285,7 +285,7 @@ export function CodeViewer({
         </div>
         <div className="flex items-center gap-2">
           <span>MODE: {viewMode.toUpperCase()}</span>
-          {searchTerm && <span>SEARCH: "{searchTerm}"</span>}
+          {searchTerm && <span>SEARCH: &quot;{searchTerm}&quot;</span>}
         </div>
       </div>
     </div>
@@ -293,7 +293,7 @@ export function CodeViewer({
 }
 
 // Example usage helper
-export const createCodeFiles = (chatResult: any): CodeFile[] => {
+export const createCodeFiles = (chatResult: { demo?: string; id?: string }): CodeFile[] => {
   // This would parse the v0 result and extract code files
   // For now, return mock data
   if (!chatResult?.demo) return [];

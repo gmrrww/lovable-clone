@@ -15,10 +15,11 @@ interface TerminalCommandProps {
   isLoading?: boolean;
   loadingProgress?: number;
   className?: string;
+  windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean }>;
 }
 
 const WELCOME_SEQUENCE = [
-  "SMXTH NEURAL INTERFACE v2.0.5",
+  "Q NEURAL INTERFACE v2.0.5",
   "Copyright (c) 2045 Section 9",
   "",
   "Establishing secure connection...",
@@ -52,7 +53,8 @@ export function TerminalCommand({
   onCommand,
   isLoading = false,
   loadingProgress = 0,
-  className
+  className,
+  windows = []
 }: TerminalCommandProps) {
   const [commands, setCommands] = useState<Command[]>([]);
   const [currentInput, setCurrentInput] = useState('');
@@ -62,6 +64,8 @@ export function TerminalCommand({
   const inputRef = useRef<HTMLInputElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   const [cursorPosition, setCursorPosition] = useState(0);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [selectedSuggestion, setSelectedSuggestion] = useState(-1);
 
   // Auto-focus input
   useEffect(() => {
@@ -89,6 +93,83 @@ export function TerminalCommand({
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
   }, [commands]);
+
+  const getAutocompleteSuggestions = (input: string): string[] => {
+    const commands = Object.keys(COMMAND_HELP);
+    const args = input.trim().split(' ');
+
+    if (args.length === 1) {
+      // Complete command names
+      return commands.filter(cmd => cmd.startsWith(args[0].toLowerCase()));
+    } else if (args.length === 2) {
+      // Complete command-specific arguments
+      const command = args[0].toLowerCase();
+      const partialArg = args[1].toLowerCase();
+
+      switch (command) {
+        case 'spawn':
+          return ['process', 'neural', 'code', 'preview'].filter(type =>
+            type.startsWith(partialArg)
+          );
+        case 'split':
+          return ['horizontal', 'vertical'].filter(direction =>
+            direction.startsWith(partialArg)
+          );
+        case 'cat':
+          return ['proj_001', 'proj_002', 'proj_003', 'proj_004'].filter(proj =>
+            proj.startsWith(partialArg)
+          );
+        case 'focus':
+        case 'kill':
+        case 'switch':
+          const windowSuggestions = windows.flatMap(window => [window.id, window.title]);
+          return windowSuggestions.filter(suggestion =>
+            suggestion.toLowerCase().startsWith(partialArg)
+          );
+        default:
+          return [];
+      }
+    }
+
+    return [];
+  };
+
+  const handleTabCompletion = () => {
+    const suggestions = getAutocompleteSuggestions(currentInput);
+
+    if (suggestions.length === 1) {
+      // Single match: complete directly
+      const args = currentInput.trim().split(' ');
+      if (args.length === 1) {
+        setCurrentInput(suggestions[0] + ' ');
+      } else {
+        args[args.length - 1] = suggestions[0];
+        setCurrentInput(args.join(' ') + ' ');
+      }
+      setSuggestions([]);
+      setSelectedSuggestion(-1);
+    } else if (suggestions.length > 1) {
+      // Multiple matches: show suggestions
+      setSuggestions(suggestions);
+      setSelectedSuggestion(0);
+    } else {
+      // No matches: clear suggestions
+      setSuggestions([]);
+      setSelectedSuggestion(-1);
+    }
+  };
+
+  const applySuggestion = (suggestion: string) => {
+    const args = currentInput.trim().split(' ');
+    if (args.length === 1) {
+      setCurrentInput(suggestion + ' ');
+    } else {
+      args[args.length - 1] = suggestion;
+      setCurrentInput(args.join(' ') + ' ');
+    }
+    setSuggestions([]);
+    setSelectedSuggestion(-1);
+  };
 
   const processCommand = async (input: string) => {
     const trimmedInput = input.trim().toLowerCase();
@@ -230,15 +311,26 @@ export function TerminalCommand({
         break;
 
       case 'list':
-        output = [
-          "ACTIVE WINDOWS:",
-          "━━━━━━━━━━━━━━",
-          "WIN_001    MAIN_TERMINAL     command      ACTIVE",
-          "WIN_002    NEURAL_CORE       neural       ACTIVE",
-          "WIN_003    PROCESS_MON       process      IDLE",
-          "WIN_004    CODE_VIEW         code         MINIMIZED",
-          ""
-        ];
+        if (windows.length === 0) {
+          output = [
+            "ACTIVE WINDOWS:",
+            "━━━━━━━━━━━━━━",
+            "No windows currently active",
+            ""
+          ];
+        } else {
+          output = [
+            "ACTIVE WINDOWS:",
+            "━━━━━━━━━━━━━━",
+            ...windows.map((window, index) => {
+              const status = window.isMinimized ? 'MINIMIZED' :
+                           window.isMaximized ? 'MAXIMIZED' : 'ACTIVE';
+              return `${window.id.padEnd(6)} ${window.title.padEnd(18)} ${window.type.padEnd(8)} ${status}`;
+            }),
+            "",
+            "Use: kill [id] or kill [title] to close windows"
+          ];
+        }
         break;
 
       case 'focus':
@@ -252,6 +344,9 @@ export function TerminalCommand({
             "Window activated",
             ""
           ];
+          if (onCommand) {
+            await onCommand(`focus ${args[0]}`);
+          }
         }
         break;
 
@@ -266,6 +361,9 @@ export function TerminalCommand({
             "Window closed",
             ""
           ];
+          if (onCommand) {
+            await onCommand(`kill ${args[0]}`);
+          }
         }
         break;
 
@@ -335,20 +433,50 @@ export function TerminalCommand({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (currentInput.trim()) {
+      if (suggestions.length > 0 && selectedSuggestion >= 0) {
+        // Apply selected suggestion
+        applySuggestion(suggestions[selectedSuggestion]);
+      } else if (currentInput.trim()) {
         processCommand(currentInput);
         setCurrentInput('');
+        setSuggestions([]);
+        setSelectedSuggestion(-1);
       }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      if (suggestions.length > 0 && selectedSuggestion >= 0) {
+        // Apply selected suggestion
+        applySuggestion(suggestions[selectedSuggestion]);
+      } else {
+        // Trigger tab completion
+        handleTabCompletion();
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setSuggestions([]);
+      setSelectedSuggestion(-1);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (commandHistory.length > 0) {
+      if (suggestions.length > 0) {
+        // Navigate suggestions
+        setSelectedSuggestion(prev =>
+          prev <= 0 ? suggestions.length - 1 : prev - 1
+        );
+      } else if (commandHistory.length > 0) {
+        // Navigate command history
         const newIndex = historyIndex === -1 ? commandHistory.length - 1 : Math.max(0, historyIndex - 1);
         setHistoryIndex(newIndex);
         setCurrentInput(commandHistory[newIndex]);
       }
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if (historyIndex !== -1) {
+      if (suggestions.length > 0) {
+        // Navigate suggestions
+        setSelectedSuggestion(prev =>
+          prev >= suggestions.length - 1 ? 0 : prev + 1
+        );
+      } else if (historyIndex !== -1) {
+        // Navigate command history
         const newIndex = Math.min(commandHistory.length - 1, historyIndex + 1);
         if (newIndex === commandHistory.length - 1) {
           setHistoryIndex(-1);
@@ -357,6 +485,12 @@ export function TerminalCommand({
           setHistoryIndex(newIndex);
           setCurrentInput(commandHistory[newIndex]);
         }
+      }
+    } else {
+      // Clear suggestions when typing
+      if (suggestions.length > 0) {
+        setSuggestions([]);
+        setSelectedSuggestion(-1);
       }
     }
   };
@@ -394,7 +528,7 @@ export function TerminalCommand({
           <div key={i} className="space-y-1">
             {/* Input command */}
             <div className="flex items-center space-x-2">
-              <span className="text-gits-green">root@smxth:~$</span>
+              <span className="text-gits-green">root@q:~$</span>
               <span className="text-gits-cyan">{cmd.input}</span>
             </div>
 
@@ -420,7 +554,7 @@ export function TerminalCommand({
         {isLoading && (
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
-              <span className="text-gits-green">root@smxth:~$</span>
+              <span className="text-gits-green">root@q:~$</span>
               <span className="text-gits-cyan">Processing neural patterns...</span>
             </div>
             <div className="ml-4 space-y-2">
@@ -437,7 +571,7 @@ export function TerminalCommand({
       {/* Input area */}
       <div className="border-t border-gits-cyan/30 p-4 bg-gits-dark-secondary">
         <div className="flex items-center space-x-2">
-          <span className="text-gits-green font-mono">root@smxth:~$</span>
+          <span className="text-gits-green font-mono">root@q:~$</span>
           <div className="flex-1 relative">
             <input
               ref={inputRef}
@@ -456,10 +590,29 @@ export function TerminalCommand({
           </div>
         </div>
 
+        {/* Autocomplete suggestions */}
+        {suggestions.length > 0 && (
+          <div className="mt-2 border border-gits-cyan/30 bg-gits-dark-secondary rounded max-h-32 overflow-y-auto">
+            {suggestions.map((suggestion, index) => (
+              <div
+                key={suggestion}
+                className={`px-3 py-1 text-xs font-mono cursor-pointer transition-colors ${
+                  index === selectedSuggestion
+                    ? 'bg-gits-cyan/20 text-gits-cyan'
+                    : 'text-gits-cyan/70 hover:bg-gits-cyan/10'
+                }`}
+                onClick={() => applySuggestion(suggestion)}
+              >
+                {suggestion}
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="mt-2 flex items-center justify-between text-xs">
           <SystemStatus status={isLoading ? "LOADING" : "ONLINE"} />
           <span className="text-gits-cyan/60 font-mono">
-            ESC: history | TAB: autocomplete | CTRL+C: interrupt
+            ESC: clear | TAB: autocomplete | ↑↓: navigate | ENTER: select
           </span>
         </div>
       </div>

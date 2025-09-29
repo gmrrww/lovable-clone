@@ -28,7 +28,7 @@ interface ProcessData {
 interface ProcessMonitorProps {
   processId?: string;
   className?: string;
-  onProcessComplete?: (result: any) => void;
+  onProcessComplete?: (result: { chatId: string; demo: string }) => void;
 }
 
 export function ProcessMonitor({ processId, className, onProcessComplete }: ProcessMonitorProps) {

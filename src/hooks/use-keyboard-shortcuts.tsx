@@ -3,9 +3,6 @@
 import { useEffect, useCallback } from 'react';
 import { useWindowManager } from '@/components/window-manager';
 
-interface KeyboardShortcuts {
-  [key: string]: () => void;
-}
 
 export function useKeyboardShortcuts() {
   const {
@@ -197,12 +194,13 @@ export function useKeyboardShortcuts() {
 
     // Escape key
     if (key === 'Escape') {
-      // Minimize all windows (ghost mode)
-      windows.forEach(window => {
-        if (!window.isMinimized) {
-          minimizeWindow(window.id);
+      // Only minimize the focused window instead of all windows
+      if (focusedWindowId) {
+        const focusedWindow = windows.find(w => w.id === focusedWindowId);
+        if (focusedWindow && !focusedWindow.isMinimized) {
+          minimizeWindow(focusedWindowId);
         }
-      });
+      }
     }
 
   }, [
@@ -237,7 +235,7 @@ export function useKeyboardShortcuts() {
     'Alt + R': 'Spawn preview window',
     'F11': 'Toggle fullscreen',
     'Alt + F4': 'Close focused window',
-    'Escape': 'Minimize all windows (ghost mode)'
+    'Escape': 'Minimize focused window'
   };
 
   return { shortcuts };

@@ -26,7 +26,7 @@ export default function DemoFallback() {
 
           <div className="space-y-4">
             <div className="text-cyan-400 font-bold text-xl mb-4">
-              ⚡ Concept Received: "{description}"
+              ⚡ Concept Received: &quot;{description}&quot;
             </div>
 
             <div className="bg-black/70 p-4 rounded border border-green-400/20">
@@ -47,7 +47,7 @@ export default function DemoFallback() {
               </div>
 
               <div className="bg-yellow-900/20 border border-yellow-400/30 p-3 rounded">
-                <h4 className="text-yellow-400 font-semibold">💡 What's Next?</h4>
+                <h4 className="text-yellow-400 font-semibold">💡 What&apos;s Next?</h4>
                 <ul className="text-sm space-y-1 mt-2">
                   <li>• Full app generation requires active service credits</li>
                   <li>• Contact admin to restore full functionality</li>
