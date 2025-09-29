@@ -58,7 +58,6 @@ export function TerminalCommand({
   loadingProgress = 0,
   className,
   windows = [],
-  isFocused = true,
   onLog,
   windowId,
   paneIndex

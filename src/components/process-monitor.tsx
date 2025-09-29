@@ -31,7 +31,7 @@ interface ProcessMonitorProps {
   onProcessComplete?: (result: { chatId: string; demo: string }) => void;
 }
 
-export function ProcessMonitor({ processId, className, onProcessComplete: _onProcessComplete }: ProcessMonitorProps) {
+export function ProcessMonitor({ processId, className }: ProcessMonitorProps) {
   const [processes, setProcesses] = useState<ProcessData[]>([]);
   const [currentProcess, setCurrentProcess] = useState<ProcessData | null>(null);
   const logsRef = useRef<HTMLDivElement>(null);
@@ -41,34 +41,6 @@ export function ProcessMonitor({ processId, className, onProcessComplete: _onPro
       logsRef.current.scrollTop = logsRef.current.scrollHeight;
     }
   }, [currentProcess?.logs]);
-
-  const _addLog = (processId: string, log: Omit<ProcessLog, 'timestamp'>) => {
-    setProcesses(prev =>
-      prev.map(p =>
-        p.id === processId
-          ? {
-              ...p,
-              logs: [...p.logs, { ...log, timestamp: new Date() }]
-            }
-          : p
-      )
-    );
-  };
-
-  const _updateProcess = (processId: string, updates: Partial<ProcessData>) => {
-    setProcesses(prev =>
-      prev.map(p =>
-        p.id === processId ? { ...p, ...updates } : p
-      )
-    );
-  };
-
-
-  // const startGeneration = (description: string) => {
-  //   const processId = createProcess(description);
-  //   simulateGeneration(processId, description);
-  //   return processId;
-  // };
 
   useEffect(() => {
     if (processId) {

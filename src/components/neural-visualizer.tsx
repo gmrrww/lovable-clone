@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import type { LogEntry } from '@/hooks/use-system-logger';
 
@@ -62,7 +62,7 @@ export function NeuralVisualizer({
   // Mock system monitoring
   useEffect(() => {
     const interval = setInterval(() => {
-      setSystemStats(prev => ({
+      setSystemStats(() => ({
         uptime: Math.floor((Date.now() - startTime.current) / 1000),
         memoryUsage: 8 + Math.random() * 12, // Mock memory usage 8-20%
         cpuUsage: 2 + Math.random() * 8, // Mock CPU usage 2-10%
