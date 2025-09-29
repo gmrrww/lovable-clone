@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import type { LogEntry } from '@/hooks/use-system-logger';
 
 interface NeuralNode {
   id: string;
@@ -24,30 +25,68 @@ interface NeuralVisualizerProps {
   mode?: 'thinking' | 'processing' | 'complete' | 'idle' | 'demo' | 'error';
   currentThought?: string;
   className?: string;
+  logs?: LogEntry[];
 }
 
 export function NeuralVisualizer({
   isActive = false,
   mode = 'idle',
   currentThought = '',
-  className
+  className,
+  logs = []
 }: NeuralVisualizerProps) {
   const [nodes, setNodes] = useState<NeuralNode[]>([]);
   const [connections, setConnections] = useState<NeuralConnection[]>([]);
   const [animationFrame, setAnimationFrame] = useState(0);
-  const [thoughts, setThoughts] = useState<string[]>([]);
+  const [systemLogs, setSystemLogs] = useState<LogEntry[]>([]);
+  const [systemStats, setSystemStats] = useState({
+    uptime: 0,
+    memoryUsage: 0,
+    cpuUsage: 0,
+    activeConnections: 0
+  });
   const containerRef = useRef<HTMLDivElement>(null);
+  const startTime = useRef(Date.now());
 
-  const thoughtPatterns = useMemo(() => [
-    "Analyzing prompt structure...",
-    "Identifying UI components...",
-    "Mapping design patterns...",
-    "Generating React elements...",
-    "Optimizing component tree...",
-    "Applying styling rules...",
-    "Validating TypeScript types...",
-    "Synthesizing final output..."
-  ], []);
+  // Generate system logs
+  const addSystemLog = (level: LogEntry['level'], category: LogEntry['category'], message: string) => {
+    const newLog: LogEntry = {
+      timestamp: new Date(),
+      level,
+      category,
+      message
+    };
+    setSystemLogs(prev => [...prev.slice(-49), newLog]); // Keep last 50 logs
+  };
+
+  // Mock system monitoring
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSystemStats(prev => ({
+        uptime: Math.floor((Date.now() - startTime.current) / 1000),
+        memoryUsage: 8 + Math.random() * 12, // Mock memory usage 8-20%
+        cpuUsage: 2 + Math.random() * 8, // Mock CPU usage 2-10%
+        activeConnections: connections.filter(c => c.active).length
+      }));
+
+      // Generate periodic system logs
+      if (Math.random() > 0.7) {
+        const logMessages = [
+          'System health check completed',
+          'Memory garbage collection triggered',
+          'Network latency: ' + (Math.random() * 100).toFixed(0) + 'ms',
+          'Cache optimization in progress',
+          'Security scan completed - no threats detected',
+          'Database connection pool refreshed',
+          'API rate limiting status: normal',
+          'WebSocket connections stable'
+        ];
+        addSystemLog('info', 'system', logMessages[Math.floor(Math.random() * logMessages.length)]);
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [connections]);
 
   useEffect(() => {
     // Initialize neural network structure
@@ -149,15 +188,18 @@ export function NeuralVisualizer({
         active: Math.random() > (mode === 'processing' ? 0.3 : 0.7)
       })));
 
-      // Add thoughts occasionally
+      // Add system logs based on mode
       if (mode === 'thinking' && Math.random() > 0.8) {
-        const thought = currentThought || thoughtPatterns[Math.floor(Math.random() * thoughtPatterns.length)];
-        setThoughts(prev => [...prev.slice(-4), thought]);
+        addSystemLog('info', 'build', 'Processing user input...');
+      } else if (mode === 'processing' && Math.random() > 0.7) {
+        addSystemLog('info', 'build', 'Generating application components...');
+      } else if (mode === 'complete' && Math.random() > 0.9) {
+        addSystemLog('success', 'build', 'Application build completed successfully');
       }
     }, 150);
 
     return () => clearInterval(interval);
-  }, [isActive, mode, animationFrame, currentThought, thoughtPatterns]);
+  }, [isActive, mode, animationFrame, currentThought]);
 
   const renderNetwork = () => {
     const lines: React.ReactNode[] = [];
@@ -243,7 +285,7 @@ export function NeuralVisualizer({
             </div>
           </div>
           <div className="text-xs text-gits-cyan/60">
-            SYNAPSES: {connections.filter(c => c.active).length}/{connections.length}
+            LOGS: {systemLogs.length + logs.length} | MEM: {systemStats.memoryUsage.toFixed(0)}%
           </div>
         </div>
       </div>
@@ -297,24 +339,53 @@ export function NeuralVisualizer({
         </div>
       </div>
 
-      {/* Thought Stream */}
-      <div className="border-t border-gits-cyan/30 p-3 bg-gits-dark-secondary/50 max-h-32 overflow-hidden">
-        <div className="text-xs text-gits-cyan/80 mb-2">NEURAL ACTIVITY LOG:</div>
-        <div className="space-y-1 max-h-20 overflow-y-auto scan-lines">
-          {thoughts.slice(-5).map((thought, index) => (
-            <div
-              key={index}
-              className={cn(
-                'text-xs animate-fade-in',
-                index === thoughts.length - 1 ? 'text-gits-cyan' : 'text-gits-cyan/60'
-              )}
-            >
-              <span className="text-gits-green">▶</span> {thought}
-            </div>
-          ))}
-          {thoughts.length === 0 && (
+      {/* System Status */}
+      <div className="border-t border-gits-cyan/30 p-3 bg-gits-dark-secondary/50">
+        <div className="grid grid-cols-2 gap-4 mb-3">
+          <div className="space-y-1">
+            <div className="text-xs text-gits-cyan/80">UPTIME: {Math.floor(systemStats.uptime / 60)}m {systemStats.uptime % 60}s</div>
+            <div className="text-xs text-gits-cyan/80">MEM: {systemStats.memoryUsage.toFixed(1)}%</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-xs text-gits-cyan/80">CPU: {systemStats.cpuUsage.toFixed(1)}%</div>
+            <div className="text-xs text-gits-cyan/80">CONN: {systemStats.activeConnections}</div>
+          </div>
+        </div>
+
+        <div className="text-xs text-gits-cyan/80 mb-2">SYSTEM LOG:</div>
+        <div className="space-y-1 max-h-24 overflow-y-auto scan-lines">
+          {[...systemLogs, ...logs]
+            .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+            .slice(-6)
+            .map((log, index) => {
+            const levelColors = {
+              info: 'text-gits-cyan',
+              success: 'text-gits-green',
+              warning: 'text-gits-amber',
+              error: 'text-gits-red'
+            };
+            const categoryIcons = {
+              system: '⚙',
+              build: '🔨',
+              window: '🪟',
+              api: '🌐',
+              user: '👤'
+            };
+
+            return (
+              <div
+                key={`${log.timestamp.getTime()}-${index}`}
+                className={cn('text-xs animate-fade-in', levelColors[log.level])}
+              >
+                <span className="text-gits-green">[{log.timestamp.toLocaleTimeString()}]</span>{' '}
+                <span className="text-gits-amber">{categoryIcons[log.category]}</span>{' '}
+                {log.message}
+              </div>
+            );
+          })}
+          {systemLogs.length === 0 && logs.length === 0 && (
             <div className="text-xs text-gits-cyan/60">
-              Neural pathways idle... Awaiting input signals.
+              System monitoring active... Waiting for events.
             </div>
           )}
         </div>

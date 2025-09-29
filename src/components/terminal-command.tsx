@@ -20,7 +20,6 @@ interface TerminalCommandProps {
 }
 
 const WELCOME_SEQUENCE = [
-  "Q NEURAL INTERFACE v2.0.5",
   "Copyright (c) 2045 Section 9",
   "",
   "Establishing secure connection...",

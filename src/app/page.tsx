@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { WalletGate } from '@/components/wallet-gate';
 import { TerminalCommand } from '@/components/terminal-command';
 import { CyberpunkBackground } from '@/components/matrix-background';
 import { WindowManagerProvider, useWindowManager } from '@/components/window-manager';
+import { SystemLoggerProvider, useSystemLogger } from '@/hooks/use-system-logger';
 import { TerminalWindow } from '@/components/terminal-window';
 import { ProcessMonitor } from '@/components/process-monitor';
 import { NeuralVisualizer } from '@/components/neural-visualizer';
@@ -23,6 +23,7 @@ interface Chat {
 
 function MainTerminalInterface() {
 	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId } = useWindowManager();
+	const { logs, addLog } = useSystemLogger();
 	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -69,10 +70,12 @@ function MainTerminalInterface() {
 			const description = args.join(' ');
 			if (!description) return;
 
+			addLog('info', 'user', `Build command initiated: "${description}"`);
 			setIsLoading(true);
 			setActiveProcesses(prev => prev + 1);
 			setLoadingProgress(10);
 			setNeuralMode('processing');
+			addLog('info', 'build', 'Build process started');
 
 			// Progress simulation during build
 			const progressInterval = setInterval(() => {
@@ -89,6 +92,7 @@ function MainTerminalInterface() {
 				const controller = new AbortController();
 				const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
 
+				addLog('info', 'api', 'Sending request to build API...');
 				const response = await fetch('/api/chat', {
 					method: 'POST',
 					headers: {
@@ -102,6 +106,7 @@ function MainTerminalInterface() {
 				});
 
 				clearTimeout(timeoutId);
+				addLog('success', 'api', `API response received: ${response.status}`);
 
 				if (!response.ok) {
 					const errorData = await response.json();
@@ -121,11 +126,13 @@ function MainTerminalInterface() {
 
 				// Handle demo mode
 				if (chat.isDemoMode) {
+					addLog('warning', 'build', 'Entering demo mode - API credits exhausted');
 					setLoadingProgress(100);
 					setNeuralMode('demo');
 
 					// Show demo preview with description
 					setTimeout(() => {
+						addLog('info', 'window', 'Creating demo preview window');
 						createWindow({
 							title: `DEMO_${chat.id.slice(5, 11).toUpperCase()}`,
 							type: 'preview',
@@ -148,6 +155,7 @@ function MainTerminalInterface() {
 					return;
 				}
 
+				addLog('success', 'build', 'Application generated successfully');
 				setCurrentChat(chat);
 				setTotalAppsGenerated(prev => prev + 1);
 				setLoadingProgress(100);
@@ -155,6 +163,7 @@ function MainTerminalInterface() {
 
 				// Auto-spawn preview window
 				setTimeout(() => {
+					addLog('info', 'window', 'Creating application preview window');
 					createWindow({
 						title: `PREVIEW_${chat.id.slice(0, 6).toUpperCase()}`,
 						type: 'preview',
@@ -211,6 +220,8 @@ function MainTerminalInterface() {
 		} else if (cmd === 'spawn') {
 			const windowType = args[0] as 'process' | 'neural' | 'code' | 'preview';
 			if (!windowType) return;
+
+			addLog('info', 'user', `Spawn command: creating ${windowType} window`);
 
 			const positions = {
 				process: { x: 100, y: 100 },
@@ -280,6 +291,7 @@ function MainTerminalInterface() {
 	// Initialize with main command terminal
 	useEffect(() => {
 		if (!initialized) {
+			addLog('info', 'system', 'Neural interface initialized');
 			createWindow({
 				title: 'MAIN_TERMINAL',
 				type: 'command',
@@ -291,6 +303,7 @@ function MainTerminalInterface() {
 
 			// Auto-spawn neural visualizer
 			setTimeout(() => {
+				addLog('info', 'window', 'Neural Core window spawned');
 				createWindow({
 					title: 'NEURAL_CORE',
 					type: 'neural',
@@ -303,7 +316,7 @@ function MainTerminalInterface() {
 
 			setInitialized(true);
 		}
-	}, [initialized, createWindow]);
+	}, [initialized, createWindow, addLog]);
 
 	return (
 		<CyberpunkBackground className="h-screen dark gits-theme relative overflow-hidden">
@@ -356,6 +369,7 @@ function MainTerminalInterface() {
 							<NeuralVisualizer
 								isActive={true}
 								mode={neuralMode}
+								logs={logs}
 								className="h-full"
 							/>
 						)}
@@ -452,24 +466,11 @@ function MainTerminalInterface() {
 }
 
 export default function Home() {
-	const [walletAddress, setWalletAddress] = useState<string | null>(null);
-
-	const handleWalletSubmitted = (address: string) => {
-		setWalletAddress(address);
-	};
-
-	// Show wallet gate if no wallet address is set
-	if (!walletAddress) {
-		return (
-			<CyberpunkBackground className="h-screen dark gits-theme">
-				<WalletGate onWalletSubmitted={handleWalletSubmitted} />
-			</CyberpunkBackground>
-		);
-	}
-
 	return (
-		<WindowManagerProvider>
-			<MainTerminalInterface />
-		</WindowManagerProvider>
+		<SystemLoggerProvider>
+			<WindowManagerProvider>
+				<MainTerminalInterface />
+			</WindowManagerProvider>
+		</SystemLoggerProvider>
 	);
 }

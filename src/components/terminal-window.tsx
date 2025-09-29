@@ -61,6 +61,12 @@ export function TerminalWindow({ window, children }: TerminalWindowProps) {
   }, [isDragging, isResizing, dragStart, resizeStart, window.id, window.isMaximized, updateWindow]);
 
   const handleHeaderMouseDown = (e: React.MouseEvent) => {
+    // Don't start dragging if clicking on window control buttons
+    const target = e.target as HTMLElement;
+    if (target.closest('button')) {
+      return;
+    }
+
     if (e.target === headerRef.current || headerRef.current?.contains(e.target as Node)) {
       focusWindow(window.id);
       if (!window.isMaximized) {
