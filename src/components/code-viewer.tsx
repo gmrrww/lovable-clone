@@ -337,13 +337,17 @@ export function CodeViewer({
                     <button
                       key={file.name}
                       className={cn(
-                        'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2 group',
+                        'px-3 py-1 text-xs border transition-all whitespace-nowrap flex items-center gap-2 group relative',
                         selectedFile === file.name
-                          ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
-                          : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
+                          ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/20 font-bold shadow-[0_0_10px_rgba(0,255,255,0.3)]'
+                          : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50 hover:bg-gits-cyan/5'
                       )}
                       onClick={() => setSelectedFile(file.name)}
                     >
+                      {/* Bottom active indicator */}
+                      {selectedFile === file.name && (
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gits-green" />
+                      )}
                       {getFileIcon(file.name)}
                       <span>{file.name.split('/').pop()}</span>
                       <X
