@@ -22,7 +22,7 @@ interface Chat {
 }
 
 function MainTerminalInterface() {
-	const { createWindow, windows, focusWindow, closeWindow } = useWindowManager();
+	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId } = useWindowManager();
 	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -179,20 +179,17 @@ function MainTerminalInterface() {
 
 				// Handle different types of errors with specific messages
 				let errorMessage = 'Failed to build application';
-				let _showDemoOption: boolean = false;
 
 				if (error instanceof Error) {
 					if (error.name === 'AbortError') {
 						errorMessage = 'Build request timed out. The application generation took too long. Please try with a simpler description or try again later.';
 					} else if (error.message.includes('Service temporarily unavailable')) {
-						errorMessage = 'Service is temporarily unavailable due to billing limits. Demo mode was shown instead.';
-						_showDemoOption = true;
+						errorMessage = 'Service is temporarily unavailable due to billing limits. Concept preview was shown instead.';
 						setNeuralMode('demo');
 						setLoadingProgress(100);
-						return; // Exit early for demo mode
+						return; // Exit early for fallback mode
 					} else if (error.message.includes('Service configuration error')) {
-						errorMessage = 'Service configuration issue. Please contact support. Demo mode available.';
-						_showDemoOption = true;
+						errorMessage = 'Service configuration issue. Please contact support. Concept preview available.';
 					} else if (error.message.includes('Failed to fetch')) {
 						errorMessage = 'Network error occurred. Please check your connection and try again.';
 					} else if (error.message.includes('Failed to create chat')) {
@@ -349,6 +346,7 @@ function MainTerminalInterface() {
 								loadingProgress={loadingProgress}
 								windows={windows}
 								className="h-full"
+								isFocused={focusedWindowId === window.id}
 							/>
 						)}
 						{window.type === 'process' && (

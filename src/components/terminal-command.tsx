@@ -16,6 +16,7 @@ interface TerminalCommandProps {
   loadingProgress?: number;
   className?: string;
   windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean; isMaximized: boolean }>;
+  isFocused?: boolean;
 }
 
 const WELCOME_SEQUENCE = [
@@ -54,7 +55,8 @@ export function TerminalCommand({
   isLoading = false,
   loadingProgress = 0,
   className,
-  windows = []
+  windows = [],
+  isFocused = true
 }: TerminalCommandProps) {
   const [commands, setCommands] = useState<Command[]>([]);
   const [currentInput, setCurrentInput] = useState('');
@@ -495,12 +497,26 @@ export function TerminalCommand({
     }
   };
 
+  // Handle clicks on terminal content to focus input
+  const handleTerminalClick = () => {
+    // Don't focus if user is selecting text
+    if (window.getSelection()?.toString()) {
+      return;
+    }
+
+    // Focus the input when clicking anywhere in the terminal content
+    if (inputRef.current && !isLoading) {
+      inputRef.current.focus();
+    }
+  };
+
   return (
     <div className={`h-full flex flex-col ${className}`}>
       {/* Terminal Output */}
       <div
         ref={terminalRef}
-        className="flex-1 overflow-y-auto p-4 bg-gits-dark font-mono text-sm space-y-2 scan-lines"
+        className="flex-1 overflow-y-auto p-4 bg-gits-dark font-mono text-sm space-y-2 scan-lines cursor-text"
+        onClick={handleTerminalClick}
       >
         {/* Welcome sequence */}
         {showWelcome && (
@@ -569,7 +585,10 @@ export function TerminalCommand({
       </div>
 
       {/* Input area */}
-      <div className="border-t border-gits-cyan/30 p-4 bg-gits-dark-secondary">
+      <div
+        className="border-t border-gits-cyan/30 p-4 bg-gits-dark-secondary cursor-text"
+        onClick={handleTerminalClick}
+      >
         <div className="flex items-center space-x-2">
           <span className="text-gits-green font-mono">root@q:~$</span>
           <div className="flex-1 relative">
@@ -585,7 +604,7 @@ export function TerminalCommand({
             />
             <div className="absolute top-0 left-0 pointer-events-none text-gits-cyan font-mono flex">
               <span>{currentInput}</span>
-              <span className="terminal-cursor">█</span>
+              {isFocused && <span className="terminal-cursor">█</span>}
             </div>
           </div>
         </div>

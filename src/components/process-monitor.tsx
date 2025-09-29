@@ -31,7 +31,7 @@ interface ProcessMonitorProps {
   onProcessComplete?: (result: { chatId: string; demo: string }) => void;
 }
 
-export function ProcessMonitor({ processId, className, onProcessComplete }: ProcessMonitorProps) {
+export function ProcessMonitor({ processId, className, onProcessComplete: _onProcessComplete }: ProcessMonitorProps) {
   const [processes, setProcesses] = useState<ProcessData[]>([]);
   const [currentProcess, setCurrentProcess] = useState<ProcessData | null>(null);
   const logsRef = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     }
   }, [currentProcess?.logs]);
 
-  const addLog = (processId: string, log: Omit<ProcessLog, 'timestamp'>) => {
+  const _addLog = (processId: string, log: Omit<ProcessLog, 'timestamp'>) => {
     setProcesses(prev =>
       prev.map(p =>
         p.id === processId
@@ -55,7 +55,7 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     );
   };
 
-  const updateProcess = (processId: string, updates: Partial<ProcessData>) => {
+  const _updateProcess = (processId: string, updates: Partial<ProcessData>) => {
     setProcesses(prev =>
       prev.map(p =>
         p.id === processId ? { ...p, ...updates } : p
@@ -63,95 +63,6 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     );
   };
 
-  const _createProcess = (description: string) => {
-    const id = `proc_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-    const newProcess: ProcessData = {
-      id,
-      description,
-      status: 'initializing',
-      progress: 0,
-      startTime: new Date(),
-      logs: []
-    };
-
-    setProcesses(prev => [...prev, newProcess]);
-    setCurrentProcess(newProcess);
-
-    // Initial log
-    addLog(id, {
-      level: 'info',
-      message: 'Process initialized',
-      details: `Target: ${description}`
-    });
-
-    return id;
-  };
-
-  const _simulateGeneration = async (processId: string, description: string) => {
-    const stages = [
-      { status: 'analyzing' as const, message: 'Parsing requirements...', progress: 10 },
-      { status: 'analyzing' as const, message: 'Analyzing component structure...', progress: 25 },
-      { status: 'generating' as const, message: 'Initiating neural synthesis...', progress: 40 },
-      { status: 'generating' as const, message: 'Generating React components...', progress: 60 },
-      { status: 'generating' as const, message: 'Applying Tailwind styling...', progress: 75 },
-      { status: 'compiling' as const, message: 'Compiling TypeScript...', progress: 85 },
-      { status: 'compiling' as const, message: 'Optimizing bundle...', progress: 95 },
-    ];
-
-    for (const stage of stages) {
-      await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 400));
-
-      updateProcess(processId, {
-        status: stage.status,
-        progress: stage.progress
-      });
-
-      addLog(processId, {
-        level: 'info',
-        message: stage.message
-      });
-    }
-
-    // Simulate API call completion
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: description })
-      });
-
-      if (!response.ok) throw new Error(`API Error: ${response.status}`);
-
-      const result = await response.json();
-
-      updateProcess(processId, {
-        status: 'completed',
-        progress: 100,
-        endTime: new Date(),
-        result
-      });
-
-      addLog(processId, {
-        level: 'success',
-        message: 'Generation completed successfully',
-        details: `Output: ${result.demo}`
-      });
-
-      onProcessComplete?.(result);
-
-    } catch (error) {
-      updateProcess(processId, {
-        status: 'failed',
-        endTime: new Date()
-      });
-
-      addLog(processId, {
-        level: 'error',
-        message: 'Generation failed',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      });
-    }
-  };
 
   // const startGeneration = (description: string) => {
   //   const processId = createProcess(description);

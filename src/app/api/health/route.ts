@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { v0 } from 'v0-sdk';
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   const startTime = Date.now();
 
   try {
@@ -60,7 +60,7 @@ export async function GET(_request: NextRequest) {
         message = 'Service response slow';
       } else if (error.message.includes('payment_required') || error.message.includes('402')) {
         status = 'degraded';
-        message = 'Service credits exhausted - demo mode available';
+        message = 'Service credits exhausted - concept preview available';
       } else {
         message = `Service error: ${error.message}`;
       }

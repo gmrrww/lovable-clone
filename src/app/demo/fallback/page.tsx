@@ -21,7 +21,7 @@ function DemoFallbackContent() {
             <div className="w-3 h-3 rounded-full bg-red-500"></div>
             <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
             <div className="w-3 h-3 rounded-full bg-green-500"></div>
-            <span className="ml-4 text-green-400">DEMO MODE - Service Temporarily Unavailable</span>
+            <span className="ml-4 text-green-400">Service Temporarily Unavailable</span>
           </div>
 
           <div className="space-y-4">
@@ -30,7 +30,7 @@ function DemoFallbackContent() {
             </div>
 
             <div className="bg-black/70 p-4 rounded border border-green-400/20">
-              <h3 className="text-yellow-400 font-bold mb-2">🚀 Demo Preview</h3>
+              <h3 className="text-yellow-400 font-bold mb-2">🚀 Concept Preview</h3>
               <p className="mb-4">
                 Your app concept has been processed! In full mode, this would generate a complete, interactive application.
               </p>
@@ -90,7 +90,7 @@ function DemoFallbackContent() {
         </div>
 
         <div className="mt-6 text-center text-green-400/70 text-sm">
-          <p>Demo Mode Active - Full functionality will return when service is restored</p>
+          <p>Service temporarily unavailable - Full functionality will return when restored</p>
         </div>
       </div>
     </div>
@@ -103,7 +103,7 @@ export default function DemoFallback() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-green-400 font-mono p-8 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p>Loading demo...</p>
+          <p>Loading preview...</p>
         </div>
       </div>
     }>

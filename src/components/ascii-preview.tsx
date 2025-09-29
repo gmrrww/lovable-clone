@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ASCIIPreviewProps {
@@ -22,7 +22,7 @@ export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCII
   const [error, setError] = useState<string | null>(null);
   const [iframeError, setIframeError] = useState(false);
 
-  const _generateASCIIArt = (text: string) => {
+  const generateASCIIArt = (text: string) => {
     // Simple ASCII art generator for UI mockups
     const lines = text.split('\n');
     const maxWidth = 60;
@@ -62,7 +62,7 @@ export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCII
     }).join('\n');
   };
 
-  const generateMinimalASCII = (description?: string) => {
+  const generateMinimalASCII = useCallback((description?: string) => {
     const prompt = description || 'Generated Application';
     const demoUrl = url || chatData?.demo || 'No URL available';
     const shortUrl = demoUrl.length > 50 ? demoUrl.slice(0, 47) + '...' : demoUrl;
@@ -111,9 +111,9 @@ NEURAL GENERATION: ${prompt}
 
 [✓] React    [✓] TypeScript    [✓] Tailwind
 [✓] Deployed [✓] Responsive    [✓] Interactive`;
-  };
+  }, [url, chatData]);
 
-  const _generateHTMLPreview = (_url: string) => {
+  const generateHTMLPreview = (_url: string) => {
     // Mock HTML structure preview
     return `<!DOCTYPE html>
 <html lang="en">
@@ -232,8 +232,9 @@ export default function GeneratedComponent() {
     </div>
   );
 }`;
+  };
 
-  const generateDynamicASCII = (description?: string) => {
+  const generateDynamicASCII = useCallback((description?: string) => {
     const prompt = description || 'Generated Application';
     const timestamp = chatData?.timestamp || new Date();
     const demoUrl = url || chatData?.demo || 'No URL available';
@@ -280,7 +281,7 @@ FEATURES:
 • Tailwind CSS        • Interactive Elements
 
 STATUS: DEPLOYED & READY`;
-  };
+  }, [url, chatData]);
 
   useEffect(() => {
     // Always show content, even without URL
@@ -320,7 +321,7 @@ STATUS: DEPLOYED & READY`;
     }, 800);
 
     return () => clearTimeout(timer);
-  }, [url, previewMode, chatData]);
+  }, [url, previewMode, chatData, generateDynamicASCII, generateMinimalASCII]);
 
   const renderContent = () => {
     if (isLoading) {
@@ -518,7 +519,6 @@ STATUS: DEPLOYED & READY`;
                 OPEN BROWSER
               </button>
             )}
-            {(url || chatData?.demo) && <span>SRC: {(url || chatData?.demo || '').slice(0, 25)}...</span>}
           </div>
         </div>
       </div>

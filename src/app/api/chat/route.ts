@@ -107,11 +107,11 @@ export async function POST(request: NextRequest) {
 
     if (error instanceof Error) {
       if (error.message.includes('payment_required') || error.message.includes('402')) {
-        errorMessage = 'Service temporarily unavailable due to billing limits. Demo mode available.';
+        errorMessage = 'Service temporarily unavailable due to billing limits. Concept preview available.';
         statusCode = 402;
         fallbackAvailable = true;
       } else if (error.message.includes('API key')) {
-        errorMessage = 'Service configuration error. Demo mode available.';
+        errorMessage = 'Service configuration error. Concept preview available.';
         statusCode = 401;
         fallbackAvailable = true;
       } else if (error.message.includes('rate limit')) {
@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
         id: `demo-${Date.now()}`,
         demo: '/demo/fallback',
         isDemoMode: true,
-        message: 'Demo mode: Your app concept has been received. Full generation requires service credits.'
+        message: 'Your app concept has been received. Full generation requires service credits.'
       });
     }
 
