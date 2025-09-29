@@ -4,12 +4,13 @@ import { useState, useEffect } from 'react';
 import { WalletGate } from '@/components/wallet-gate';
 import { TerminalCommand } from '@/components/terminal-command';
 import { CyberpunkBackground } from '@/components/matrix-background';
-import {
-	WebPreview,
-	WebPreviewNavigation,
-	WebPreviewUrl,
-	WebPreviewBody,
-} from '@/components/web-preview';
+import { WindowManagerProvider, useWindowManager } from '@/components/window-manager';
+import { TerminalWindow } from '@/components/terminal-window';
+import { ProcessMonitor } from '@/components/process-monitor';
+import { NeuralVisualizer } from '@/components/neural-visualizer';
+import { CodeViewer, createCodeFiles } from '@/components/code-viewer';
+import { ASCIIPreview } from '@/components/ascii-preview';
+import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 
 // Cyberpunk Terminal Components
 import { SystemStatus } from '@/components/ui/terminal';
@@ -20,33 +21,40 @@ interface Chat {
 	demo: string;
 }
 
-export default function Home() {
-	const [walletAddress, setWalletAddress] = useState<string | null>(null);
+function MainTerminalInterface() {
+	const { createWindow, windows, focusWindow } = useWindowManager();
+	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [loadingProgress, setLoadingProgress] = useState(0);
 	const [totalAppsGenerated, setTotalAppsGenerated] = useState(0);
-	const [showPreview, setShowPreview] = useState(false);
-
-	const handleWalletSubmitted = (address: string) => {
-		setWalletAddress(address);
-	};
+	const [neuralMode, setNeuralMode] = useState<'idle' | 'thinking' | 'processing' | 'complete'>('idle');
+	const [showShortcuts, setShowShortcuts] = useState(false);
+	const [initialized, setInitialized] = useState(false);
 
 	// Simulate loading progress with natural progression
 	useEffect(() => {
 		let interval: NodeJS.Timeout;
 		if (isLoading) {
 			setLoadingProgress(0);
+			setNeuralMode('thinking');
 			interval = setInterval(() => {
 				setLoadingProgress(prev => {
 					if (prev >= 75) return prev;
 					const remaining = 75 - prev;
 					const increment = Math.max(0.1, remaining * 0.02 + Math.random() * 0.3);
-					return Math.min(75, prev + increment);
+					const newProgress = Math.min(75, prev + increment);
+
+					// Update neural mode based on progress
+					if (newProgress > 50) setNeuralMode('processing');
+					if (newProgress >= 75) setNeuralMode('complete');
+
+					return newProgress;
 				});
 			}, 800);
 		} else {
 			setLoadingProgress(0);
+			setNeuralMode('idle');
 		}
 		return () => {
 			if (interval) clearInterval(interval);
@@ -82,14 +90,250 @@ export default function Home() {
 				setCurrentChat(chat);
 				setTotalAppsGenerated(prev => prev + 1);
 				setLoadingProgress(100);
+				setNeuralMode('complete');
+
+				// Auto-spawn preview window
+				setTimeout(() => {
+					createWindow({
+						title: `PREVIEW_${chat.id.slice(0, 6).toUpperCase()}`,
+						type: 'preview',
+						position: { x: 400, y: 100 },
+						size: { width: 600, height: 500 },
+						isMinimized: false,
+						isMaximized: false,
+						data: {
+							url: chat.demo,
+							chatData: {
+								id: chat.id,
+								demo: chat.demo,
+								description: description,
+								timestamp: new Date()
+							}
+						}
+					});
+				}, 1000);
+
 			} catch (error) {
 				console.error('Error:', error);
 			} finally {
 				setIsLoading(false);
 			}
-		} else if (cmd === 'preview') {
-			setShowPreview(!showPreview);
+		} else if (cmd === 'spawn') {
+			const windowType = args[0] as 'process' | 'neural' | 'code' | 'preview';
+			if (!windowType) return;
+
+			const positions = {
+				process: { x: 100, y: 100 },
+				neural: { x: 300, y: 150 },
+				code: { x: 500, y: 200 },
+				preview: { x: 200, y: 250 }
+			};
+
+			const sizes = {
+				process: { width: 500, height: 400 },
+				neural: { width: 450, height: 350 },
+				code: { width: 600, height: 500 },
+				preview: { width: 550, height: 450 }
+			};
+
+			createWindow({
+				title: `${windowType.toUpperCase()}_${Date.now().toString().slice(-4)}`,
+				type: windowType,
+				position: positions[windowType],
+				size: sizes[windowType],
+				isMinimized: false,
+				isMaximized: false,
+				data: windowType === 'code' && currentChat ? { files: createCodeFiles(currentChat) } :
+					  windowType === 'preview' && currentChat ? {
+					  	url: currentChat.demo,
+					  	chatData: {
+					  		id: currentChat.id,
+					  		demo: currentChat.demo,
+					  		description: 'Manual spawn',
+					  		timestamp: new Date()
+					  	}
+					  } : {}
+			});
 		}
+	};
+
+	// Initialize with main command terminal
+	useEffect(() => {
+		if (!initialized) {
+			createWindow({
+				title: 'MAIN_TERMINAL',
+				type: 'command',
+				position: { x: 50, y: 50 },
+				size: { width: 700, height: 500 },
+				isMinimized: false,
+				isMaximized: false
+			});
+
+			// Auto-spawn neural visualizer
+			setTimeout(() => {
+				createWindow({
+					title: 'NEURAL_CORE',
+					type: 'neural',
+					position: { x: 800, y: 50 },
+					size: { width: 450, height: 350 },
+					isMinimized: false,
+					isMaximized: false
+				});
+			}, 100);
+
+			setInitialized(true);
+		}
+	}, [initialized, createWindow]);
+
+	return (
+		<CyberpunkBackground className="h-screen dark gits-theme relative overflow-hidden">
+			{/* System Status Bar */}
+			<div className="absolute top-0 left-0 right-0 h-10 bg-gits-dark-secondary border-b border-gits-cyan/30 flex items-center justify-between px-4 z-50">
+				<div className="flex items-center gap-4">
+					<h1 className="text-sm font-bold text-gits-cyan neon-text tracking-wider">
+						SMXTH NEURAL INTERFACE v2.0.5
+					</h1>
+					<div className="flex items-center gap-3">
+						<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono">
+							WINDOWS: {windows.length}
+						</div>
+						<div className="px-2 py-1 bg-gits-dark border border-gits-amber text-gits-amber text-xs font-mono">
+							PROC: {windows.filter(w => w.type === 'process').length}
+						</div>
+					</div>
+				</div>
+
+				<div className="flex items-center gap-3">
+					<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono hover:bg-gits-cyan hover:text-gits-dark transition-colors cursor-pointer">
+						CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || 'ENCRYPTED'}
+					</div>
+					{currentChat && (
+						<div className="px-2 py-1 bg-gits-dark border border-gits-green text-gits-green text-xs font-mono">
+							LIVE: {currentChat.id.slice(0, 6).toUpperCase()}
+						</div>
+					)}
+				</div>
+			</div>
+
+			{/* Windows */}
+			<div className="absolute inset-0 pt-10">
+				{windows.map(window => (
+					<TerminalWindow key={window.id} window={window}>
+						{window.type === 'command' && (
+							<TerminalCommand
+								onCommand={handleTerminalCommand}
+								isLoading={isLoading}
+								loadingProgress={loadingProgress}
+								className="h-full"
+							/>
+						)}
+						{window.type === 'process' && (
+							<ProcessMonitor className="h-full" />
+						)}
+						{window.type === 'neural' && (
+							<NeuralVisualizer
+								isActive={true}
+								mode={neuralMode}
+								className="h-full"
+							/>
+						)}
+						{window.type === 'code' && (
+							<CodeViewer
+								files={window.data?.files || []}
+								className="h-full"
+							/>
+						)}
+						{window.type === 'preview' && (
+							<ASCIIPreview
+								url={window.data?.url}
+								chatData={window.data?.chatData}
+								className="h-full"
+							/>
+						)}
+					</TerminalWindow>
+				))}
+			</div>
+
+			{/* Taskbar */}
+			<div className="absolute bottom-0 left-0 right-0 h-10 bg-gits-dark-secondary border-t border-gits-cyan/30 flex items-center px-4 z-50">
+				<div className="flex items-center gap-2">
+					{windows.map((window, index) => (
+						<div
+							key={window.id}
+							className={`taskbar-item px-3 py-1 text-xs cursor-pointer ${
+								window.isMinimized
+									? 'border-gits-cyan/40 text-gits-cyan/60'
+									: 'border-gits-cyan text-gits-cyan active'
+							}`}
+							onClick={() => {
+								if (window.isMinimized) {
+									focusWindow(window.id);
+								} else {
+									// Toggle minimize/focus
+									focusWindow(window.id);
+								}
+							}}
+							title={`${window.title} (Ctrl+${index + 1})`}
+						>
+							<span className="mr-1">{index + 1}</span>
+							{window.title}
+						</div>
+					))}
+				</div>
+
+				<div className="ml-auto flex items-center gap-4 text-xs text-gits-cyan/60 font-mono">
+					<button
+						onClick={() => setShowShortcuts(!showShortcuts)}
+						className="px-2 py-1 border border-gits-cyan/30 text-gits-cyan/60 hover:border-gits-cyan hover:text-gits-cyan transition-colors"
+						title="Show keyboard shortcuts"
+					>
+						SHORTCUTS
+					</button>
+					<span>NEURAL STATUS: {neuralMode.toUpperCase()}</span>
+					<span>{new Date().toLocaleTimeString()}</span>
+				</div>
+			</div>
+
+			{/* Keyboard Shortcuts Overlay */}
+			{showShortcuts && (
+				<div className="absolute inset-0 bg-gits-dark/80 flex items-center justify-center z-[100]">
+					<div className="bg-gits-dark-secondary border-2 border-gits-cyan p-6 rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+						<div className="flex items-center justify-between mb-4">
+							<h2 className="text-xl font-bold text-gits-cyan neon-text">KEYBOARD SHORTCUTS</h2>
+							<button
+								onClick={() => setShowShortcuts(false)}
+								className="text-gits-red hover:text-gits-red/80 text-xl"
+							>
+								✕
+							</button>
+						</div>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-sm">
+							{Object.entries(shortcuts).map(([shortcut, description]) => (
+								<div key={shortcut} className="flex justify-between items-center p-2 border border-gits-cyan/30">
+									<span className="text-gits-amber font-bold">{shortcut}</span>
+									<span className="text-gits-cyan text-right">{description}</span>
+								</div>
+							))}
+						</div>
+						<div className="mt-4 text-xs text-gits-cyan/60 text-center">
+							Press ESC to close or click outside this window
+						</div>
+					</div>
+				</div>
+			)}
+
+			{/* Scan lines and holographic effects */}
+			<div className="absolute inset-0 scan-lines opacity-10 pointer-events-none" />
+			<div className="absolute inset-0 holographic opacity-5 pointer-events-none" />
+		</CyberpunkBackground>
+	);
+}
+
+export default function Home() {
+	const [walletAddress, setWalletAddress] = useState<string | null>(null);
+
+	const handleWalletSubmitted = (address: string) => {
+		setWalletAddress(address);
 	};
 
 	// Show wallet gate if no wallet address is set
@@ -101,130 +345,9 @@ export default function Home() {
 		);
 	}
 
-	// Cyberpunk Terminal Interface
 	return (
-		<CyberpunkBackground className="h-screen dark gits-theme">
-			<div className="h-screen flex relative overflow-hidden">
-				{/* Terminal Panel */}
-				<div className="w-1/2 flex flex-col border-r-2 border-gits-cyan shadow-[2px_0_10px_rgba(0,255,209,0.3)]">
-					{/* Header */}
-					<div className="border-b-2 border-gits-cyan/30 p-4 h-16 flex items-center justify-between bg-gits-dark-secondary relative">
-						{/* Holographic effect */}
-						<div className="absolute inset-0 holographic opacity-20"></div>
-
-						<div className="flex items-center gap-4 relative z-10">
-							<h1 className="text-xl font-bold text-gits-cyan neon-text tracking-wider">
-								SMXTH NEURAL INTERFACE
-							</h1>
-							<div className="flex items-center gap-3">
-								<div className="px-2 py-1 bg-gits-dark border border-gits-green text-gits-green text-xs font-mono">
-									LVL {totalAppsGenerated.toString().padStart(2, '0')}
-								</div>
-								<SystemStatus status={isLoading ? "LOADING" : "ONLINE"} />
-							</div>
-						</div>
-
-						<div className="flex items-center gap-3 relative z-10">
-							<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono hover:bg-gits-cyan hover:text-gits-dark transition-colors cursor-pointer">
-								CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || 'ENCRYPTED'}
-							</div>
-							{currentChat && (
-								<div className="px-2 py-1 bg-gits-dark border border-gits-green text-gits-green text-xs font-mono">
-									LIVE: {currentChat.id.slice(0, 6).toUpperCase()}
-								</div>
-							)}
-						</div>
-					</div>
-
-					{/* Terminal Content */}
-					<TerminalCommand
-						onCommand={handleTerminalCommand}
-						isLoading={isLoading}
-						loadingProgress={loadingProgress}
-						className="flex-1"
-					/>
-				</div>
-
-				{/* Preview Panel */}
-				<div className="w-1/2 flex flex-col bg-gits-dark">
-					{/* Preview Header */}
-					<div className="border-b-2 border-gits-cyan/30 p-4 h-16 flex items-center justify-between bg-gits-dark-secondary relative">
-						<div className="absolute inset-0 holographic opacity-20"></div>
-
-						<div className="flex items-center gap-4 relative z-10">
-							<div className="px-2 py-1 bg-gits-dark border border-gits-purple text-gits-purple text-xs font-mono">
-								NEURAL PREVIEW
-							</div>
-						</div>
-
-						<div className="relative z-10">
-							<SystemStatus
-								status={currentChat ? "ONLINE" : "STANDBY"}
-								className={currentChat ? "text-gits-green" : "text-gits-cyan/60"}
-							/>
-						</div>
-					</div>
-
-					{/* Preview Content */}
-					<div className="flex-1 relative border-2 border-gits-cyan/20 m-4 mt-0 rounded-lg overflow-hidden">
-						{currentChat ? (
-							<WebPreview className="h-full">
-								<WebPreviewNavigation className="bg-gits-dark-secondary border-b border-gits-cyan/30">
-									<div className="flex items-center gap-3 flex-1 p-2">
-										<WebPreviewUrl
-											readOnly
-											placeholder="NEURAL LINK ESTABLISHED..."
-											value={currentChat?.demo}
-											className="font-mono text-xs bg-gits-dark border border-gits-cyan text-gits-cyan flex-1 px-2 py-1"
-										/>
-										{currentChat?.demo && (
-											<button className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono hover:bg-gits-cyan hover:text-gits-dark transition-colors">
-												<a href={currentChat.demo} target="_blank" rel="noopener noreferrer">
-													OPEN
-												</a>
-											</button>
-										)}
-									</div>
-								</WebPreviewNavigation>
-								<div className="flex-1">
-									<WebPreviewBody
-										src={currentChat?.demo}
-										className="bg-gits-dark h-full"
-									/>
-								</div>
-							</WebPreview>
-						) : (
-							<div className="flex items-center justify-center h-full bg-gits-dark relative">
-								{/* Scan lines effect */}
-								<div className="absolute inset-0 scan-lines opacity-30"></div>
-
-								<div className="text-center space-y-8 p-12 relative z-10">
-									<div className="space-y-4">
-										<div className="text-gits-cyan text-2xl tracking-wider font-mono neon-text">
-											NEURAL PREVIEW
-										</div>
-										<div className="px-3 py-1 bg-gits-dark border border-gits-cyan/60 text-gits-cyan/60 text-sm font-mono inline-block">
-											STATUS: STANDBY
-										</div>
-									</div>
-
-									<div className="text-gits-amber text-lg font-mono animate-pulse">
-										NO SIGNAL - AWAITING NEURAL INPUT
-									</div>
-
-									<div className="w-64 h-2 bg-gits-dark-secondary border border-gits-cyan/30 relative overflow-hidden mx-auto">
-										<div className="absolute inset-0 bg-gradient-to-r from-transparent via-gits-cyan/20 to-transparent animate-pulse"></div>
-									</div>
-
-									<div className="text-sm font-mono text-gits-cyan/60">
-										ENTER COMMAND TO INITIALIZE
-									</div>
-								</div>
-							</div>
-						)}
-					</div>
-				</div>
-			</div>
-		</CyberpunkBackground>
+		<WindowManagerProvider>
+			<MainTerminalInterface />
+		</WindowManagerProvider>
 	);
 }

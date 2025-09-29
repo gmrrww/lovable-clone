@@ -33,14 +33,19 @@ const WELCOME_SEQUENCE = [
 const COMMAND_HELP = {
   help: "Display available commands",
   build: "Generate an application: build [description]",
+  spawn: "Create new window: spawn [process|neural|code|preview]",
+  focus: "Focus window: focus [window-id]",
+  kill: "Close window: kill [window-id]",
+  list: "List all active windows",
   status: "Show system status and statistics",
-  preview: "Toggle preview mode",
   clear: "Clear terminal output",
   exit: "Disconnect from neural interface",
   ls: "List recent projects",
   cat: "Display project details: cat [project-id]",
   ping: "Test neural connection",
-  whoami: "Display current user information"
+  whoami: "Display current user information",
+  split: "Split terminal: split [horizontal|vertical]",
+  switch: "Switch between windows: switch [window-id]"
 };
 
 export function TerminalCommand({
@@ -195,6 +200,99 @@ export function TerminalCommand({
             `Lines of Code: 2,847`,
             `Build Size: 156KB`,
             `Performance Score: 98/100`,
+            ""
+          ];
+        }
+        break;
+
+      case 'spawn':
+        if (args.length === 0) {
+          output = ["ERROR: Missing window type", "Usage: spawn [process|neural|code|preview]"];
+          status = 'error';
+        } else {
+          const windowType = args[0];
+          if (['process', 'neural', 'code', 'preview'].includes(windowType)) {
+            output = [
+              `Spawning ${windowType} terminal...`,
+              "Allocating system resources...",
+              "Initializing window manager...",
+              `${windowType.toUpperCase()} terminal ready`,
+              ""
+            ];
+            if (onCommand) {
+              await onCommand(`spawn ${windowType}`);
+            }
+          } else {
+            output = ["ERROR: Invalid window type", "Available types: process, neural, code, preview"];
+            status = 'error';
+          }
+        }
+        break;
+
+      case 'list':
+        output = [
+          "ACTIVE WINDOWS:",
+          "━━━━━━━━━━━━━━",
+          "WIN_001    MAIN_TERMINAL     command      ACTIVE",
+          "WIN_002    NEURAL_CORE       neural       ACTIVE",
+          "WIN_003    PROCESS_MON       process      IDLE",
+          "WIN_004    CODE_VIEW         code         MINIMIZED",
+          ""
+        ];
+        break;
+
+      case 'focus':
+        if (args.length === 0) {
+          output = ["ERROR: Missing window ID", "Usage: focus [window-id]"];
+          status = 'error';
+        } else {
+          output = [
+            `Focusing window: ${args[0]}`,
+            "Bringing to foreground...",
+            "Window activated",
+            ""
+          ];
+        }
+        break;
+
+      case 'kill':
+        if (args.length === 0) {
+          output = ["ERROR: Missing window ID", "Usage: kill [window-id]"];
+          status = 'error';
+        } else {
+          output = [
+            `Terminating window: ${args[0]}`,
+            "Saving session state...",
+            "Window closed",
+            ""
+          ];
+        }
+        break;
+
+      case 'split':
+        const direction = args[0] || 'horizontal';
+        if (['horizontal', 'vertical'].includes(direction)) {
+          output = [
+            `Creating ${direction} split...`,
+            "Adjusting terminal layout...",
+            "Split created successfully",
+            ""
+          ];
+        } else {
+          output = ["ERROR: Invalid split direction", "Usage: split [horizontal|vertical]"];
+          status = 'error';
+        }
+        break;
+
+      case 'switch':
+        if (args.length === 0) {
+          output = ["ERROR: Missing window ID", "Usage: switch [window-id]"];
+          status = 'error';
+        } else {
+          output = [
+            `Switching to window: ${args[0]}`,
+            "Context switch in progress...",
+            "Active window changed",
             ""
           ];
         }

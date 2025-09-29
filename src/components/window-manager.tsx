@@ -1,0 +1,135 @@
+'use client';
+
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+
+export interface WindowConfig {
+  id: string;
+  title: string;
+  type: 'command' | 'process' | 'neural' | 'code' | 'preview';
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  zIndex: number;
+  isMinimized: boolean;
+  isMaximized: boolean;
+  data?: any;
+}
+
+interface WindowManagerContextType {
+  windows: WindowConfig[];
+  focusedWindowId: string | null;
+  createWindow: (config: Omit<WindowConfig, 'id' | 'zIndex'>) => string;
+  closeWindow: (id: string) => void;
+  focusWindow: (id: string) => void;
+  updateWindow: (id: string, updates: Partial<WindowConfig>) => void;
+  minimizeWindow: (id: string) => void;
+  maximizeWindow: (id: string) => void;
+  getNextZIndex: () => number;
+}
+
+const WindowManagerContext = createContext<WindowManagerContextType | null>(null);
+
+export const useWindowManager = () => {
+  const context = useContext(WindowManagerContext);
+  if (!context) {
+    throw new Error('useWindowManager must be used within WindowManagerProvider');
+  }
+  return context;
+};
+
+interface WindowManagerProviderProps {
+  children: ReactNode;
+}
+
+export function WindowManagerProvider({ children }: WindowManagerProviderProps) {
+  const [windows, setWindows] = useState<WindowConfig[]>([]);
+  const [focusedWindowId, setFocusedWindowId] = useState<string | null>(null);
+  const [nextZIndex, setNextZIndex] = useState(1000);
+
+  const getNextZIndex = useCallback(() => {
+    setNextZIndex(prev => prev + 1);
+    return nextZIndex;
+  }, [nextZIndex]);
+
+  const createWindow = useCallback((config: Omit<WindowConfig, 'id' | 'zIndex'>) => {
+    const id = `window-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const newWindow: WindowConfig = {
+      ...config,
+      id,
+      zIndex: getNextZIndex(),
+    };
+
+    setWindows(prev => [...prev, newWindow]);
+    setFocusedWindowId(id);
+    return id;
+  }, [getNextZIndex]);
+
+  const closeWindow = useCallback((id: string) => {
+    setWindows(prev => prev.filter(w => w.id !== id));
+    setFocusedWindowId(prev => prev === id ? null : prev);
+  }, []);
+
+  const focusWindow = useCallback((id: string) => {
+    const newZIndex = getNextZIndex();
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === id
+          ? { ...w, zIndex: newZIndex, isMinimized: false }
+          : w
+      )
+    );
+    setFocusedWindowId(id);
+  }, [getNextZIndex]);
+
+  const updateWindow = useCallback((id: string, updates: Partial<WindowConfig>) => {
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === id ? { ...w, ...updates } : w
+      )
+    );
+  }, []);
+
+  const minimizeWindow = useCallback((id: string) => {
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === id ? { ...w, isMinimized: true, isMaximized: false } : w
+      )
+    );
+    setFocusedWindowId(prev => prev === id ? null : prev);
+  }, []);
+
+  const maximizeWindow = useCallback((id: string) => {
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === id
+          ? {
+              ...w,
+              isMaximized: !w.isMaximized,
+              isMinimized: false,
+              position: w.isMaximized ? w.position : { x: 0, y: 0 },
+              size: w.isMaximized ? w.size : { width: window.innerWidth, height: window.innerHeight - 40 }
+            }
+          : w
+      )
+    );
+  }, []);
+
+  const contextValue: WindowManagerContextType = {
+    windows,
+    focusedWindowId,
+    createWindow,
+    closeWindow,
+    focusWindow,
+    updateWindow,
+    minimizeWindow,
+    maximizeWindow,
+    getNextZIndex,
+  };
+
+  return (
+    <WindowManagerContext.Provider value={contextValue}>
+      {children}
+    </WindowManagerContext.Provider>
+  );
+}
+
+export default WindowManagerProvider;
