@@ -32,7 +32,7 @@ interface FileTreeNode {
 interface CodeViewerProps {
   files?: CodeFile[];
   currentFile?: string;
-  mode?: 'syntax' | 'raw' | 'tree';
+  mode?: 'syntax' | 'raw';
   className?: string;
 }
 
@@ -43,7 +43,7 @@ export function CodeViewer({
   className
 }: CodeViewerProps) {
   const [selectedFile, setSelectedFile] = useState<string>(currentFile || files[0]?.name || '');
-  const [viewMode, setViewMode] = useState<'syntax' | 'raw' | 'tree'>(mode);
+  const [viewMode, setViewMode] = useState<'syntax' | 'raw'>(mode);
   const [searchTerm, setSearchTerm] = useState('');
   const [lineNumbers, setLineNumbers] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -137,14 +137,10 @@ export function CodeViewer({
           <div className="text-center space-y-4">
             <File className="w-16 h-16 mx-auto opacity-40" />
             <div>NO FILE SELECTED</div>
-            <div className="text-xs">Select a file from the list or load content</div>
+            <div className="text-xs">Select a file from the tree to view code</div>
           </div>
         </div>
       );
-    }
-
-    if (viewMode === 'tree') {
-      return renderFileTree();
     }
 
     const content = searchTerm
@@ -214,7 +210,7 @@ export function CodeViewer({
               CODE VIEWER
             </div>
             <div className="flex gap-1">
-              {(['syntax', 'raw', 'tree'] as const).map(modeOption => (
+              {(['syntax', 'raw'] as const).map(modeOption => (
                 <button
                   key={modeOption}
                   className={cn(
@@ -248,7 +244,7 @@ export function CodeViewer({
         </div>
 
         {/* Search bar */}
-        {currentFileData && viewMode !== 'tree' && (
+        {currentFileData && (
           <div className="mt-2 flex items-center gap-2">
             <input
               type="text"
@@ -269,36 +265,58 @@ export function CodeViewer({
         )}
       </div>
 
-      {/* File tabs */}
-      {files.length > 1 && viewMode !== 'tree' && (
-        <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary/50 overflow-x-auto">
-          <div className="flex gap-1 min-w-max">
-            {files.map(file => (
-              <button
-                key={file.name}
-                className={cn(
-                  'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2',
-                  selectedFile === file.name
-                    ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
-                    : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
-                )}
-                onClick={() => setSelectedFile(file.name)}
-              >
-                {getFileIcon(file.name)}
-                <span>{file.name.split('/').pop()}</span>
-              </button>
-            ))}
+      {/* Main content area - sidebar layout */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left sidebar - File tree */}
+        <div className="w-64 border-r border-gits-cyan/30 bg-gits-dark-secondary/30 flex flex-col">
+          <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary">
+            <div className="text-xs text-gits-cyan font-bold">FILE EXPLORER</div>
+          </div>
+          <div className="flex-1 overflow-auto p-3 scan-lines">
+            {files.length > 0 ? (
+              renderFileTree()
+            ) : (
+              <div className="text-center text-gits-cyan/60 py-8 text-xs">
+                NO FILES LOADED
+              </div>
+            )}
           </div>
         </div>
-      )}
 
-      {/* File content */}
-      <div className="flex-1 overflow-hidden">
-        <div
-          ref={contentRef}
-          className="h-full overflow-auto p-4 scan-lines"
-        >
-          {renderContent()}
+        {/* Right content area - Code viewer */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* File tabs */}
+          {files.length > 1 && (
+            <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary/50 overflow-x-auto">
+              <div className="flex gap-1 min-w-max">
+                {files.map(file => (
+                  <button
+                    key={file.name}
+                    className={cn(
+                      'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2',
+                      selectedFile === file.name
+                        ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
+                        : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
+                    )}
+                    onClick={() => setSelectedFile(file.name)}
+                  >
+                    {getFileIcon(file.name)}
+                    <span>{file.name.split('/').pop()}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* File content */}
+          <div className="flex-1 overflow-hidden">
+            <div
+              ref={contentRef}
+              className="h-full overflow-auto p-4 scan-lines"
+            >
+              {renderContent()}
+            </div>
+          </div>
         </div>
       </div>
 
