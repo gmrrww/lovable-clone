@@ -32,7 +32,7 @@ interface ProcessMonitorProps {
 }
 
 export function ProcessMonitor({ processId, className }: ProcessMonitorProps) {
-  const [processes, setProcesses] = useState<ProcessData[]>([]);
+  const [processes] = useState<ProcessData[]>([]);
   const [currentProcess, setCurrentProcess] = useState<ProcessData | null>(null);
   const logsRef = useRef<HTMLDivElement>(null);
 
