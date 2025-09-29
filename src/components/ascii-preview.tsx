@@ -22,7 +22,7 @@ export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCII
   const [error, setError] = useState<string | null>(null);
   const [iframeError, setIframeError] = useState(false);
 
-  const generateASCIIArt = (text: string) => {
+  const _generateASCIIArt = (text: string) => {
     // Simple ASCII art generator for UI mockups
     const lines = text.split('\n');
     const maxWidth = 60;
@@ -113,7 +113,7 @@ NEURAL GENERATION: ${prompt}
 [✓] Deployed [✓] Responsive    [✓] Interactive`;
   };
 
-  const generateHTMLPreview = (url: string) => {
+  const _generateHTMLPreview = (_url: string) => {
     // Mock HTML structure preview
     return `<!DOCTYPE html>
 <html lang="en">
@@ -232,7 +232,6 @@ export default function GeneratedComponent() {
     </div>
   );
 }`;
-  };
 
   const generateDynamicASCII = (description?: string) => {
     const prompt = description || 'Generated Application';

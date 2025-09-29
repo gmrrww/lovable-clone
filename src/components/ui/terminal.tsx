@@ -56,7 +56,7 @@ export const AnimatedSpan = ({
     if (sequence.activeIndex === itemIndex) {
       setHasStarted(true)
     }
-  }, [sequence?.activeIndex, sequence?.sequenceStarted, hasStarted, itemIndex])
+  }, [sequence?.activeIndex, sequence?.sequenceStarted, hasStarted, itemIndex, sequence])
 
   const shouldAnimate = sequence ? hasStarted : startOnView ? isInView : true
 
@@ -150,6 +150,7 @@ export const TypingAnimation = ({
     sequence?.activeIndex,
     sequence?.sequenceStarted,
     itemIndex,
+    sequence,
   ])
 
   useEffect(() => {
@@ -172,7 +173,7 @@ export const TypingAnimation = ({
     return () => {
       clearInterval(typingEffect)
     }
-  }, [children, duration, started])
+  }, [children, duration, started, itemIndex, sequence])
 
   // Blinking cursor effect
   useEffect(() => {
@@ -183,7 +184,7 @@ export const TypingAnimation = ({
     return () => clearInterval(cursorInterval)
   }, [showCursor])
 
-  const promptPrefix = prompt ? "root@smxth:~$ " : ""
+  const promptPrefix = prompt ? "root@q:~$ " : ""
   const cursor = showCursor && displayedText.length === children.length ? "█" : ""
 
   return (
@@ -212,7 +213,7 @@ export const Terminal = ({
   className,
   sequence = true,
   startOnView = true,
-  title = "SMXTH NEURAL INTERFACE v2.0.5",
+  title = "",
 }: TerminalProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const isInView = useInView(containerRef as React.RefObject<Element>, {
@@ -263,9 +264,11 @@ export const Terminal = ({
             <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(255,255,0,0.6)]"></div>
             <div className="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_8px_rgba(0,255,0,0.6)]"></div>
           </div>
-          <span className="text-xs font-mono text-gits-cyan/80 tracking-wider">
-            {title}
-          </span>
+          {title && (
+            <span className="text-xs font-mono text-gits-cyan/80 tracking-wider">
+              {title}
+            </span>
+          )}
         </div>
         <div className="text-xs font-mono text-gits-green">
           ● SECURE CONNECTION

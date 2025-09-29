@@ -15,7 +15,7 @@ interface TerminalCommandProps {
   isLoading?: boolean;
   loadingProgress?: number;
   className?: string;
-  windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean }>;
+  windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean; isMaximized: boolean }>;
 }
 
 const WELCOME_SEQUENCE = [
@@ -63,7 +63,7 @@ export function TerminalCommand({
   const [showWelcome] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
-  const [cursorPosition, setCursorPosition] = useState(0);
+  const [, setCursorPosition] = useState(0);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedSuggestion, setSelectedSuggestion] = useState(-1);
 
@@ -322,7 +322,7 @@ export function TerminalCommand({
           output = [
             "ACTIVE WINDOWS:",
             "━━━━━━━━━━━━━━",
-            ...windows.map((window, index) => {
+            ...windows.map((window) => {
               const status = window.isMinimized ? 'MINIMIZED' :
                            window.isMaximized ? 'MAXIMIZED' : 'ACTIVE';
               return `${window.id.padEnd(6)} ${window.title.padEnd(18)} ${window.type.padEnd(8)} ${status}`;

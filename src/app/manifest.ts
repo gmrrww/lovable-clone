@@ -2,8 +2,8 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'smxth - AI App Generator',
-    short_name: 'smxth',
+    name: 'q - AI App Generator',
+    short_name: 'q',
     description: 'Transform your ideas into working applications using AI. Generate custom apps, games, and websites from simple text prompts.',
     start_url: '/',
     display: 'standalone',

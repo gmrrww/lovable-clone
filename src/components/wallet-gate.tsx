@@ -56,7 +56,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
       const text = await navigator.clipboard.readText();
       setWalletAddress(text);
       setError('');
-    } catch (err) {
+    } catch {
       setError('CLIPBOARD ACCESS DENIED');
     }
   };
@@ -73,7 +73,7 @@ export function WalletGate({ onWalletSubmitted }: WalletGateProps) {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-4">
           <CardTitle className="text-2xl retro text-foreground">
-            SMXTH ACCESS
+            Q ACCESS
           </CardTitle>
           <Badge font="retro" variant="secondary" className="mx-auto">
             WALLET VERIFICATION

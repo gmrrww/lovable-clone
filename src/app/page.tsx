@@ -13,12 +13,12 @@ import { ASCIIPreview } from '@/components/ascii-preview';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 
 // Cyberpunk Terminal Components
-import { SystemStatus } from '@/components/ui/terminal';
 
 // Responsive Hooks
 interface Chat {
 	id: string;
 	demo: string;
+	isDemoMode?: boolean;
 }
 
 function MainTerminalInterface() {
@@ -27,8 +27,8 @@ function MainTerminalInterface() {
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [loadingProgress, setLoadingProgress] = useState(0);
-	const [totalAppsGenerated, setTotalAppsGenerated] = useState(0);
-	const [neuralMode, setNeuralMode] = useState<'idle' | 'thinking' | 'processing' | 'complete'>('idle');
+	const [, setTotalAppsGenerated] = useState(0);
+	const [neuralMode, setNeuralMode] = useState<'idle' | 'thinking' | 'processing' | 'complete' | 'demo' | 'error'>('idle');
 	const [showShortcuts, setShowShortcuts] = useState(false);
 	const [initialized, setInitialized] = useState(false);
 	const [activeProcesses, setActiveProcesses] = useState(0);
@@ -179,20 +179,20 @@ function MainTerminalInterface() {
 
 				// Handle different types of errors with specific messages
 				let errorMessage = 'Failed to build application';
-				let showDemoOption = false;
+				let _showDemoOption: boolean = false;
 
 				if (error instanceof Error) {
 					if (error.name === 'AbortError') {
 						errorMessage = 'Build request timed out. The application generation took too long. Please try with a simpler description or try again later.';
 					} else if (error.message.includes('Service temporarily unavailable')) {
 						errorMessage = 'Service is temporarily unavailable due to billing limits. Demo mode was shown instead.';
-						showDemoOption = true;
+						_showDemoOption = true;
 						setNeuralMode('demo');
 						setLoadingProgress(100);
 						return; // Exit early for demo mode
 					} else if (error.message.includes('Service configuration error')) {
 						errorMessage = 'Service configuration issue. Please contact support. Demo mode available.';
-						showDemoOption = true;
+						_showDemoOption = true;
 					} else if (error.message.includes('Failed to fetch')) {
 						errorMessage = 'Network error occurred. Please check your connection and try again.';
 					} else if (error.message.includes('Failed to create chat')) {
@@ -363,14 +363,14 @@ function MainTerminalInterface() {
 						)}
 						{window.type === 'code' && (
 							<CodeViewer
-								files={window.data?.files || []}
+								files={Array.isArray(window.data?.files) ? window.data.files : []}
 								className="h-full"
 							/>
 						)}
 						{window.type === 'preview' && (
 							<ASCIIPreview
-								url={window.data?.url}
-								chatData={window.data?.chatData}
+								url={typeof window.data?.url === 'string' ? window.data.url : undefined}
+								chatData={window.data?.chatData as { id: string; demo: string; description?: string; timestamp?: Date } | undefined}
 								className="h-full"
 							/>
 						)}

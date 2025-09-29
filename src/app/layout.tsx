@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SMXTH Neural Interface | Ghost in the Shell AI",
-  description: "Enter the cyberpunk neural interface. SMXTH combines advanced AI with Ghost in the Shell aesthetics to generate applications through terminal commands. Experience the future of development.",
+  title: "Q Neural Interface | Ghost in the Shell AI",
+  description: "Enter the cyberpunk neural interface. Q combines advanced AI with Ghost in the Shell aesthetics to generate applications through terminal commands. Experience the future of development.",
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
@@ -31,31 +31,31 @@ export const metadata: Metadata = {
     "game development",
     "AI tools",
     "automated coding",
-    "smxth"
+    "q"
   ],
-  authors: [{ name: "smxth" }],
-  creator: "smxth",
-  publisher: "smxth",
+  authors: [{ name: "q" }],
+  creator: "q",
+  publisher: "q",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://smxth.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://q.app'),
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: "SMXTH Neural Interface",
+    title: "Q Neural Interface",
     description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
     url: '/',
-    siteName: 'smxth',
+    siteName: 'q',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'smxth - AI App Generator',
+        alt: 'q - AI App Generator',
       },
     ],
     locale: 'en_US',
@@ -63,10 +63,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "SMXTH Neural Interface",
+    title: "Q Neural Interface",
     description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
     images: ['/twitter-image.png'],
-    creator: '@smxth',
+    creator: '@q',
   },
   robots: {
     index: true,

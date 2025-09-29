@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
 interface NeuralNode {
@@ -21,7 +21,7 @@ interface NeuralConnection {
 
 interface NeuralVisualizerProps {
   isActive?: boolean;
-  mode?: 'thinking' | 'processing' | 'complete' | 'idle';
+  mode?: 'thinking' | 'processing' | 'complete' | 'idle' | 'demo' | 'error';
   currentThought?: string;
   className?: string;
 }
@@ -38,7 +38,7 @@ export function NeuralVisualizer({
   const [thoughts, setThoughts] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const thoughtPatterns = [
+  const thoughtPatterns = useMemo(() => [
     "Analyzing prompt structure...",
     "Identifying UI components...",
     "Mapping design patterns...",
@@ -47,7 +47,7 @@ export function NeuralVisualizer({
     "Applying styling rules...",
     "Validating TypeScript types...",
     "Synthesizing final output..."
-  ];
+  ], []);
 
   useEffect(() => {
     // Initialize neural network structure
@@ -157,7 +157,7 @@ export function NeuralVisualizer({
     }, 150);
 
     return () => clearInterval(interval);
-  }, [isActive, mode, animationFrame, currentThought]);
+  }, [isActive, mode, animationFrame, currentThought, thoughtPatterns]);
 
   const renderNetwork = () => {
     const lines: React.ReactNode[] = [];

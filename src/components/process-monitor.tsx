@@ -63,7 +63,7 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     );
   };
 
-  const createProcess = (description: string) => {
+  const _createProcess = (description: string) => {
     const id = `proc_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const newProcess: ProcessData = {
       id,
@@ -87,7 +87,7 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     return id;
   };
 
-  const simulateGeneration = async (processId: string, description: string) => {
+  const _simulateGeneration = async (processId: string, description: string) => {
     const stages = [
       { status: 'analyzing' as const, message: 'Parsing requirements...', progress: 10 },
       { status: 'analyzing' as const, message: 'Analyzing component structure...', progress: 25 },
@@ -153,11 +153,11 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
     }
   };
 
-  const startGeneration = (description: string) => {
-    const processId = createProcess(description);
-    simulateGeneration(processId, description);
-    return processId;
-  };
+  // const startGeneration = (description: string) => {
+  //   const processId = createProcess(description);
+  //   simulateGeneration(processId, description);
+  //   return processId;
+  // };
 
   useEffect(() => {
     if (processId) {
@@ -206,7 +206,12 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
               PROCESS MONITOR
             </div>
             <SystemStatus
-              status={currentProcess?.status.toUpperCase() || "IDLE"}
+              status={
+                currentProcess?.status === 'initializing' || currentProcess?.status === 'analyzing' || currentProcess?.status === 'generating' || currentProcess?.status === 'compiling' ? "LOADING" :
+                currentProcess?.status === 'completed' ? "ONLINE" :
+                currentProcess?.status === 'failed' ? "ERROR" :
+                "STANDBY"
+              }
               className={currentProcess ? getStatusColor(currentProcess.status) : "text-gits-cyan/60"}
             />
           </div>
@@ -326,5 +331,4 @@ export function ProcessMonitor({ processId, className, onProcessComplete }: Proc
 }
 
 // Export the hook for starting processes
-export { ProcessMonitor };
-export const useProcessMonitor = () => ({ startGeneration: (desc: string) => {} });
+export const useProcessMonitor = () => ({ startGeneration: () => {} });

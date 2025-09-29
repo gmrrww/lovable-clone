@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v0 } from 'v0-sdk';
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   const startTime = Date.now();
 
   try {
@@ -19,12 +19,15 @@ export async function GET(request: NextRequest) {
 
     // Try a simple API call to check if the service is working
     // We'll use a minimal request to avoid using credits
-    const testResponse = await Promise.race([
+    await Promise.race([
       // Simple health check - just try to access the v0 client
       new Promise((resolve) => {
         try {
           // Just test if we can create the client without making a request
-          const client = v0;
+          // Test if v0 is accessible
+          if (v0) {
+            // v0 client is accessible
+          }
           resolve({ status: 'healthy' });
         } catch (error) {
           resolve({ status: 'unhealthy', error: error });
