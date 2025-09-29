@@ -270,7 +270,7 @@ export function CodeViewer({
       </div>
 
       {/* File tabs */}
-      {files.length > 1 && (
+      {files.length > 1 && viewMode !== 'tree' && (
         <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary/50 overflow-x-auto">
           <div className="flex gap-1 min-w-max">
             {files.map(file => (
