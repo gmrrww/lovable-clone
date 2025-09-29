@@ -2,12 +2,31 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import {
+  ChevronRight,
+  File,
+  Folder,
+  FolderOpen,
+  FileCode,
+  FileJson,
+  FileText
+} from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 interface CodeFile {
   name: string;
   content: string;
   language: string;
   size: number;
+}
+
+interface FileTreeNode {
+  name: string;
+  type: 'file' | 'folder';
+  path?: string;
+  children?: FileTreeNode[];
 }
 
 interface CodeViewerProps {
@@ -37,77 +56,75 @@ export function CodeViewer({
     }
   }, [currentFile, files]);
 
-  const highlightSyntax = (code: string, language: string) => {
-    const keywords = {
-      tsx: ['import', 'export', 'function', 'const', 'let', 'var', 'return', 'if', 'else', 'for', 'while', 'interface', 'type', 'class'],
-      ts: ['import', 'export', 'function', 'const', 'let', 'var', 'return', 'if', 'else', 'for', 'while', 'interface', 'type', 'class'],
-      js: ['import', 'export', 'function', 'const', 'let', 'var', 'return', 'if', 'else', 'for', 'while', 'class'],
-      css: ['@import', '@media', 'color', 'background', 'display', 'position', 'margin', 'padding']
-    };
-
-    const langKeywords = keywords[language as keyof typeof keywords] || [];
-
-    let highlighted = code;
-
-    // Highlight keywords
-    langKeywords.forEach(keyword => {
-      const regex = new RegExp(`\\b${keyword}\\b`, 'g');
-      highlighted = highlighted.replace(regex, `<span class="text-gits-purple">${keyword}</span>`);
-    });
-
-    // Highlight strings
-    highlighted = highlighted.replace(/(["'`])((?:\\.|(?!\1)[^\\])*?)\1/g,
-      '<span class="text-gits-green">$1$2$1</span>');
-
-    // Highlight comments
-    highlighted = highlighted.replace(/(\/\/.*$|\/\*[\s\S]*?\*\/)/gm,
-      '<span class="text-gits-cyan/60">$1</span>');
-
-    // Highlight numbers
-    highlighted = highlighted.replace(/\b\d+\.?\d*\b/g,
-      '<span class="text-gits-amber">$&</span>');
-
-    // Highlight JSX tags
-    if (language === 'tsx' || language === 'jsx') {
-      highlighted = highlighted.replace(/(<\/?[a-zA-Z][a-zA-Z0-9]*)/g,
-        '<span class="text-gits-orange">$1</span>');
-      highlighted = highlighted.replace(/(\/?>)/g,
-        '<span class="text-gits-orange">$1</span>');
-    }
-
-    return highlighted;
+  // Custom retro theme for syntax highlighter
+  const retroTheme = {
+    ...vscDarkPlus,
+    'pre[class*="language-"]': {
+      ...vscDarkPlus['pre[class*="language-"]'],
+      background: 'transparent',
+      margin: 0,
+      padding: 0,
+      fontSize: '0.875rem',
+      lineHeight: '1.5',
+    },
+    'code[class*="language-"]': {
+      ...vscDarkPlus['code[class*="language-"]'],
+      background: 'transparent',
+      color: '#00ffff', // gits-cyan
+      fontSize: '0.875rem',
+    },
   };
 
-  const renderFileTree = () => {
-    const tree: { [key: string]: string[] } = {};
+  // Build tree structure from flat file list
+  const buildFileTree = () => {
+    const root: FileTreeNode = { name: 'root', type: 'folder', children: [] };
 
     files.forEach(file => {
       const parts = file.name.split('/');
-      const dir = parts.slice(0, -1).join('/') || 'root';
-      if (!tree[dir]) tree[dir] = [];
-      tree[dir].push(file.name);
+      let current = root;
+
+      parts.forEach((part, idx) => {
+        const isLast = idx === parts.length - 1;
+
+        if (!current.children) current.children = [];
+
+        let existing = current.children.find(c => c.name === part);
+
+        if (!existing) {
+          existing = {
+            name: part,
+            type: isLast ? 'file' : 'folder',
+            path: parts.slice(0, idx + 1).join('/'),
+            children: isLast ? undefined : [],
+          };
+          current.children.push(existing);
+        }
+
+        if (!isLast) current = existing;
+      });
     });
+
+    return root.children || [];
+  };
+
+  const handleFileOpen = (path: string) => {
+    setSelectedFile(path);
+    setViewMode('syntax');
+  };
+
+  const renderFileTree = () => {
+    const tree = buildFileTree();
 
     return (
       <div className="font-mono text-sm space-y-1">
-        {Object.entries(tree).map(([dir, fileList]) => (
-          <div key={dir} className="space-y-1">
-            <div className="text-gits-cyan font-bold">
-              📁 {dir === 'root' ? '/' : dir}
-            </div>
-            {fileList.map(fileName => (
-              <div
-                key={fileName}
-                className={cn(
-                  'ml-4 cursor-pointer hover:text-gits-cyan transition-colors',
-                  selectedFile === fileName ? 'text-gits-green' : 'text-gits-cyan/70'
-                )}
-                onClick={() => setSelectedFile(fileName)}
-              >
-                📄 {fileName.split('/').pop()}
-              </div>
-            ))}
-          </div>
+        {tree.map((node, idx) => (
+          <FileTreeItem
+            key={idx}
+            node={node}
+            selectedFile={selectedFile}
+            onSelect={setSelectedFile}
+            onOpen={handleFileOpen}
+          />
         ))}
       </div>
     );
@@ -118,7 +135,7 @@ export function CodeViewer({
       return (
         <div className="flex items-center justify-center h-full text-gits-cyan/60">
           <div className="text-center space-y-4">
-            <div className="text-4xl">📄</div>
+            <File className="w-16 h-16 mx-auto opacity-40" />
             <div>NO FILE SELECTED</div>
             <div className="text-xs">Select a file from the list or load content</div>
           </div>
@@ -130,47 +147,60 @@ export function CodeViewer({
       return renderFileTree();
     }
 
-    const lines = currentFileData.content.split('\n');
-    const filteredLines = searchTerm
-      ? lines.map((line, idx) => ({ line, idx })).filter(({ line }) =>
-          line.toLowerCase().includes(searchTerm.toLowerCase()))
-      : lines.map((line, idx) => ({ line, idx }));
+    const content = searchTerm
+      ? currentFileData.content
+          .split('\n')
+          .filter(line => line.toLowerCase().includes(searchTerm.toLowerCase()))
+          .join('\n')
+      : currentFileData.content;
 
     return (
       <div className="font-mono text-sm">
-        {filteredLines.map(({ line, idx }) => (
-          <div key={idx} className="flex hover:bg-gits-cyan/5 transition-colors">
-            {lineNumbers && (
-              <div className="text-gits-cyan/40 text-right pr-4 select-none shrink-0 w-12">
-                {(idx + 1).toString().padStart(3, ' ')}
-              </div>
-            )}
-            <div className="flex-1 pr-4">
-              {viewMode === 'syntax' ? (
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: highlightSyntax(line, currentFileData.language)
-                  }}
-                />
-              ) : (
-                <div className="text-gits-cyan">{line}</div>
-              )}
-            </div>
-          </div>
-        ))}
+        {viewMode === 'syntax' ? (
+          <SyntaxHighlighter
+            language={currentFileData.language}
+            style={retroTheme}
+            showLineNumbers={lineNumbers}
+            customStyle={{
+              background: 'transparent',
+              padding: 0,
+              margin: 0,
+            }}
+            lineNumberStyle={{
+              color: '#00ffff40',
+              paddingRight: '1rem',
+              minWidth: '3rem',
+              textAlign: 'right',
+              userSelect: 'none',
+            }}
+            wrapLines={true}
+            lineProps={() => ({
+              style: { display: 'block' },
+              className: 'hover:bg-gits-cyan/5 transition-colors',
+            })}
+          >
+            {content}
+          </SyntaxHighlighter>
+        ) : (
+          <pre className="text-gits-cyan whitespace-pre-wrap">{content}</pre>
+        )}
       </div>
     );
   };
 
   const getFileIcon = (fileName: string) => {
     const ext = fileName.split('.').pop()?.toLowerCase();
+    const iconClass = "w-4 h-4";
+
     switch (ext) {
-      case 'tsx': case 'jsx': return '⚛️';
-      case 'ts': case 'js': return '📜';
-      case 'css': case 'scss': return '🎨';
-      case 'json': return '📋';
-      case 'md': return '📝';
-      default: return '📄';
+      case 'tsx': case 'jsx': case 'ts': case 'js':
+        return <FileCode className={iconClass} />;
+      case 'json':
+        return <FileJson className={iconClass} />;
+      case 'md': case 'txt':
+        return <FileText className={iconClass} />;
+      default:
+        return <File className={iconClass} />;
     }
   };
 
@@ -247,14 +277,14 @@ export function CodeViewer({
               <button
                 key={file.name}
                 className={cn(
-                  'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-1',
+                  'px-3 py-1 text-xs border transition-colors whitespace-nowrap flex items-center gap-2',
                   selectedFile === file.name
                     ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
                     : 'border-gits-cyan/30 text-gits-cyan/70 hover:border-gits-cyan/50'
                 )}
                 onClick={() => setSelectedFile(file.name)}
               >
-                <span>{getFileIcon(file.name)}</span>
+                {getFileIcon(file.name)}
                 <span>{file.name.split('/').pop()}</span>
               </button>
             ))}
@@ -277,9 +307,12 @@ export function CodeViewer({
         <div className="flex items-center gap-4">
           {currentFileData && (
             <>
-              <span>📄 {currentFileData.name}</span>
-              <span>📏 {currentFileData.content.split('\n').length} lines</span>
-              <span>🔤 {currentFileData.language.toUpperCase()}</span>
+              <span className="flex items-center gap-1">
+                {getFileIcon(currentFileData.name)}
+                {currentFileData.name}
+              </span>
+              <span>{currentFileData.content.split('\n').length} lines</span>
+              <span>{currentFileData.language.toUpperCase()}</span>
             </>
           )}
         </div>
@@ -288,6 +321,76 @@ export function CodeViewer({
           {searchTerm && <span>SEARCH: &quot;{searchTerm}&quot;</span>}
         </div>
       </div>
+    </div>
+  );
+}
+
+// FileTreeItem component for collapsible folder structure
+interface FileTreeItemProps {
+  node: FileTreeNode;
+  selectedFile: string;
+  onSelect: (path: string) => void;
+  onOpen?: (path: string) => void;
+  depth?: number;
+}
+
+function FileTreeItem({ node, selectedFile, onSelect, onOpen, depth = 0 }: FileTreeItemProps) {
+  const [isOpen, setIsOpen] = useState(depth === 0);
+
+  if (node.type === 'file') {
+    return (
+      <button
+        className={cn(
+          'flex items-center gap-2 py-1 px-2 w-full text-left hover:bg-gits-cyan/10 transition-colors rounded',
+          selectedFile === node.path ? 'bg-gits-cyan/20 text-gits-green' : 'text-gits-cyan/70'
+        )}
+        style={{ paddingLeft: `${depth * 0.75 + 0.5}rem` }}
+        onClick={() => node.path && onSelect(node.path)}
+        onDoubleClick={() => node.path && onOpen?.(node.path)}
+      >
+        <File className="w-4 h-4 shrink-0" />
+        <span className="truncate">{node.name}</span>
+      </button>
+    );
+  }
+
+  return (
+    <div>
+      <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+        <CollapsibleTrigger
+          className={cn(
+            'flex items-center gap-2 py-1 px-2 w-full text-left hover:bg-gits-cyan/10 transition-colors rounded text-gits-cyan'
+          )}
+          style={{ paddingLeft: `${depth * 0.75 + 0.5}rem` }}
+        >
+          <ChevronRight
+            className={cn(
+              'w-4 h-4 shrink-0 transition-transform',
+              isOpen && 'rotate-90'
+            )}
+          />
+          {isOpen ? (
+            <FolderOpen className="w-4 h-4 shrink-0" />
+          ) : (
+            <Folder className="w-4 h-4 shrink-0" />
+          )}
+          <span className="font-bold">{node.name}</span>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="space-y-0.5">
+            {node.children?.map((child, idx) => (
+              <FileTreeItem
+                key={idx}
+                node={child}
+                selectedFile={selectedFile}
+                onSelect={onSelect}
+                onOpen={onOpen}
+                depth={depth + 1}
+              />
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }
