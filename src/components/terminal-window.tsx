@@ -117,12 +117,14 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
         'absolute bg-gits-dark border-2 border-gits-cyan shadow-[0_0_20px_rgba(0,255,209,0.3)] rounded-lg overflow-hidden',
         'backdrop-blur-sm bg-gits-dark/95',
         isFocused ? 'border-gits-cyan shadow-[0_0_30px_rgba(0,255,209,0.5)]' : 'border-gits-cyan/40 shadow-[0_0_10px_rgba(0,255,209,0.2)]',
-        isDragging && 'select-none cursor-move',
+        (isDragging || isResizing) && 'select-none',
+        isDragging && 'cursor-move',
         'transition-shadow duration-200'
       )}
       style={{
         ...style,
         zIndex: window.zIndex,
+        userSelect: (isDragging || isResizing) ? 'none' : undefined,
       }}
       onMouseDown={() => focusWindow(window.id)}
     >

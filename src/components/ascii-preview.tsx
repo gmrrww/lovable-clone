@@ -15,7 +15,7 @@ interface ASCIIPreviewProps {
   };
 }
 
-export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCIIPreviewProps) {
+export function ASCIIPreview({ url, mode = 'iframe', className, chatData }: ASCIIPreviewProps) {
   const [previewMode, setPreviewMode] = useState<'ascii' | 'html' | 'component' | 'iframe'>(mode);
   const [isLoading, setIsLoading] = useState(false);
   const [content, setContent] = useState<string>('');
@@ -69,8 +69,7 @@ export function ASCIIPreview({ url, mode = 'ascii', className, chatData }: ASCII
     const demoUrl = url || chatData?.demo || 'No URL available';
     const shortUrl = demoUrl.length > 50 ? demoUrl.slice(0, 47) + '...' : demoUrl;
 
-    return `
-NEURAL GENERATION: ${prompt}
+    return `NEURAL GENERATION: ${prompt}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -82,32 +81,32 @@ NEURAL GENERATION: ${prompt}
 
 [ INTERFACE STRUCTURE ]
 
-    +--[ NAVIGATION ]------------------------+
-    |  LOGO | HOME | ABOUT | CONTACT | LOGIN |
-    +----------------------------------------+
++--[ NAVIGATION ]------------------------+
+|  LOGO | HOME | ABOUT | CONTACT | LOGIN |
++----------------------------------------+
 
-    +--[ MAIN ]------------------------------+
-    |                                        |
-    |  HERO SECTION                         |
-    |  > Heading                             |
-    |  > Subheading                          |
-    |  > [CTA Button]                        |
-    |                                        |
-    |  ┌──────────┬──────────┬──────────┐  |
-    |  │ Feature  │ Feature  │ Feature  │  |
-    |  │   Card   │   Card   │   Card   │  |
-    |  └──────────┴──────────┴──────────┘  |
-    |                                        |
-    |  CONTENT SECTION                       |
-    |  > Text blocks                         |
-    |  > Forms                               |
-    |  > Interactive elements                |
-    |                                        |
-    +----------------------------------------+
++--[ MAIN ]------------------------------+
+|                                        |
+|  HERO SECTION                          |
+|  > Heading                             |
+|  > Subheading                          |
+|  > [CTA Button]                        |
+|                                        |
+|  ┌──────────┬──────────┬──────────┐   |
+|  │ Feature  │ Feature  │ Feature  │   |
+|  │   Card   │   Card   │   Card   │   |
+|  └──────────┴──────────┴──────────┘   |
+|                                        |
+|  CONTENT SECTION                       |
+|  > Text blocks                         |
+|  > Forms                               |
+|  > Interactive elements                |
+|                                        |
++----------------------------------------+
 
-    +--[ FOOTER ]----------------------------+
-    |  © 2024 | Links | Social | Privacy    |
-    +----------------------------------------+
++--[ FOOTER ]----------------------------+
+|  © 2024 | Links | Social | Privacy    |
++----------------------------------------+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -242,50 +241,49 @@ export default function GeneratedComponent() {
     const demoUrl = url || chatData?.demo || 'No URL available';
     const shortUrl = demoUrl.length > 40 ? demoUrl.slice(0, 37) + '...' : demoUrl;
 
-    return `
-╔════════════════════════════════════════════════════════════╗
-║                    NEURAL INTERFACE                        ║
-║                   RENDER COMPLETE                          ║
-╚════════════════════════════════════════════════════════════╝
+    return `╔════════════════════════════════════════════════════════╗
+║              NEURAL INTERFACE                          ║
+║             RENDER COMPLETE                            ║
+╚════════════════════════════════════════════════════════╝
 
 PROJECT: ${prompt}
 URL: ${shortUrl}
 TIME: ${timestamp.toLocaleTimeString()}
 ID: ${chatData?.id?.slice(0, 8) || 'Unknown'}
 
-┌──────────────────────────────────────────────────────────┐
-│                     UI MOCKUP                            │
-├──────────────────────────────────────────────────────────┤
-│                                                          │
-│  ████████████████████████████████████████████████████   │
-│  █                HEADER / NAV                      █   │
-│  ████████████████████████████████████████████████████   │
-│                                                          │
-│  ┌─────────────────┐    ┌─────────────────┐            │
-│  │                 │    │                 │            │
-│  │   MAIN CONTENT  │    │   SIDEBAR /     │            │
-│  │                 │    │   COMPONENTS    │            │
-│  │                 │    │                 │            │
-│  │   [BUTTONS]     │    │   [FORMS]       │            │
-│  │   [INPUTS]      │    │   [LISTS]       │            │
-│  │   [CARDS]       │    │   [LINKS]       │            │
-│  │                 │    │                 │            │
-│  └─────────────────┘    └─────────────────┘            │
-│                                                          │
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   │
-│  ▓                    FOOTER                           ▓   │
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   │
-└──────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│                    UI MOCKUP                           │
+├────────────────────────────────────────────────────────┤
+│                                                        │
+│  ██████████████████████████████████████████████████   │
+│  █            HEADER / NAV                        █   │
+│  ██████████████████████████████████████████████████   │
+│                                                        │
+│  ┌─────────────────┐    ┌─────────────────┐          │
+│  │                 │    │                 │          │
+│  │  MAIN CONTENT   │    │   SIDEBAR /     │          │
+│  │                 │    │   COMPONENTS    │          │
+│  │                 │    │                 │          │
+│  │   [BUTTONS]     │    │   [FORMS]       │          │
+│  │   [INPUTS]      │    │   [LISTS]       │          │
+│  │   [CARDS]       │    │   [LINKS]       │          │
+│  │                 │    │                 │          │
+│  └─────────────────┘    └─────────────────┘          │
+│                                                        │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   │
+│  ▓                  FOOTER                          ▓   │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   │
+└────────────────────────────────────────────────────────┘
 
 FEATURES:
 • React Components     • Responsive Layout
 • TypeScript Support   • Modern Styling
-• Tailwind CSS        • Interactive Elements
+• Tailwind CSS         • Interactive Elements
 
 STATUS: DEPLOYED & READY`;
   }, [url, chatData]);
 
-  // Calculate terminal resolution based on container size
+  // Calculate window resolution based on container size
   useEffect(() => {
     const updateResolution = () => {
       if (contentRef.current) {
@@ -293,15 +291,8 @@ STATUS: DEPLOYED & READY`;
         const width = container.clientWidth;
         const height = container.clientHeight;
 
-        // Approximate character dimensions for monospace font
-        // Assuming font-size of 0.875rem (14px) and line-height of 1.5
-        const charWidth = 8.4; // average width for monospace character at 14px
-        const lineHeight = 21; // line height at 14px with 1.5 multiplier
-
-        const cols = Math.floor(width / charWidth);
-        const rows = Math.floor(height / lineHeight);
-
-        setResolution({ cols, rows });
+        // Display actual pixel dimensions instead of character-based cols/rows
+        setResolution({ cols: width, rows: height });
       }
     };
 
