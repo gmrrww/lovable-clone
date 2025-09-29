@@ -12,6 +12,9 @@ export interface WindowConfig {
   isMinimized: boolean;
   isMaximized: boolean;
   data?: Record<string, unknown>;
+  splitLayout?: 'none' | 'horizontal' | 'vertical';
+  splitPanes?: Array<{ type: 'command' | 'process' | 'neural' | 'code' | 'preview'; data?: Record<string, unknown> }>;
+  focusedPaneIndex?: number;
 }
 
 interface WindowManagerContextType {
@@ -24,6 +27,9 @@ interface WindowManagerContextType {
   minimizeWindow: (id: string) => void;
   maximizeWindow: (id: string) => void;
   getNextZIndex: () => number;
+  splitWindow: (id: string, direction: 'horizontal' | 'vertical') => void;
+  focusPane: (windowId: string, paneIndex: number) => void;
+  closePane: (windowId: string, paneIndex: number) => void;
 }
 
 const WindowManagerContext = createContext<WindowManagerContextType | null>(null);
@@ -116,6 +122,75 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
     );
   }, []);
 
+  const splitWindow = useCallback((id: string, direction: 'horizontal' | 'vertical') => {
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === id
+          ? {
+              ...w,
+              splitLayout: direction,
+              splitPanes: w.splitPanes || [
+                { type: w.type, data: w.data },
+                { type: 'command', data: {} }
+              ],
+              focusedPaneIndex: 1 // Focus the newly created pane
+            }
+          : w
+      )
+    );
+  }, []);
+
+  const focusPane = useCallback((windowId: string, paneIndex: number) => {
+    setWindows(prev =>
+      prev.map(w =>
+        w.id === windowId
+          ? { ...w, focusedPaneIndex: paneIndex }
+          : w
+      )
+    );
+    // Also focus the window if it's not already focused
+    if (focusedWindowId !== windowId) {
+      focusWindow(windowId);
+    }
+  }, [focusedWindowId, focusWindow]);
+
+  const closePane = useCallback((windowId: string, paneIndex: number) => {
+    setWindows(prev =>
+      prev.map(w => {
+        if (w.id !== windowId || !w.splitPanes || w.splitPanes.length <= 1) {
+          return w;
+        }
+
+        // Remove the pane at the specified index
+        const newPanes = w.splitPanes.filter((_, idx) => idx !== paneIndex);
+
+        // If only one pane left, unsplit the window
+        if (newPanes.length === 1) {
+          return {
+            ...w,
+            type: newPanes[0].type,
+            data: newPanes[0].data,
+            splitLayout: undefined,
+            splitPanes: undefined,
+            focusedPaneIndex: undefined
+          };
+        }
+
+        // Otherwise, keep the split with remaining panes
+        return {
+          ...w,
+          splitPanes: newPanes,
+          // Adjust focused pane index if needed
+          focusedPaneIndex: w.focusedPaneIndex === paneIndex
+            ? Math.max(0, paneIndex - 1)
+            : w.focusedPaneIndex !== undefined && w.focusedPaneIndex > paneIndex
+              ? w.focusedPaneIndex - 1
+              : w.focusedPaneIndex
+        };
+      })
+    );
+  }, []);
+
   const contextValue: WindowManagerContextType = {
     windows,
     focusedWindowId,
@@ -126,6 +201,9 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
     minimizeWindow,
     maximizeWindow,
     getNextZIndex,
+    splitWindow,
+    focusPane,
+    closePane,
   };
 
   return (

@@ -22,7 +22,7 @@ interface Chat {
 }
 
 function MainTerminalInterface() {
-	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId } = useWindowManager();
+	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId, splitWindow, closePane } = useWindowManager();
 	const { logs, addLog } = useSystemLogger();
 	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
@@ -285,6 +285,21 @@ function MainTerminalInterface() {
 			if (windowToFocus) {
 				focusWindow(windowToFocus.id);
 			}
+		} else if (cmd === 'split') {
+			const direction = args[0] || 'horizontal';
+			if (['horizontal', 'vertical'].includes(direction) && focusedWindowId) {
+				addLog('info', 'user', `Split command: creating ${direction} terminal split`);
+				splitWindow(focusedWindowId, direction as 'horizontal' | 'vertical');
+				addLog('success', 'window', `${direction.charAt(0).toUpperCase() + direction.slice(1)} split created`);
+			}
+		} else if (cmd === 'closepane') {
+			const windowId = args[0];
+			const paneIndex = parseInt(args[1]);
+			if (windowId && !isNaN(paneIndex)) {
+				addLog('info', 'user', `Closing pane ${paneIndex} in window ${windowId}`);
+				closePane(windowId, paneIndex);
+				addLog('success', 'window', 'Pane closed');
+			}
 		}
 	};
 
@@ -351,7 +366,46 @@ function MainTerminalInterface() {
 			{/* Windows */}
 			<div className="absolute inset-0 pt-10">
 				{windows.map(window => (
-					<TerminalWindow key={window.id} window={window}>
+					<TerminalWindow
+						key={window.id}
+						window={window}
+						renderPane={(paneIndex, paneType) => {
+							const isPaneFocused = focusedWindowId === window.id &&
+								(window.focusedPaneIndex === undefined || window.focusedPaneIndex === paneIndex);
+
+							if (paneType === 'command') {
+								return (
+									<TerminalCommand
+										key={`${window.id}-pane-${paneIndex}`}
+										onCommand={handleTerminalCommand}
+										isLoading={isLoading}
+										loadingProgress={loadingProgress}
+										windows={windows}
+										className="h-full"
+										isFocused={isPaneFocused}
+										onLog={addLog}
+										windowId={window.id}
+										paneIndex={paneIndex}
+									/>
+								);
+							}
+							if (paneType === 'process') {
+								return <ProcessMonitor key={`${window.id}-pane-${paneIndex}`} className="h-full" />;
+							}
+							if (paneType === 'neural') {
+								return (
+									<NeuralVisualizer
+										key={`${window.id}-pane-${paneIndex}`}
+										isActive={true}
+										mode={neuralMode}
+										logs={logs}
+										className="h-full"
+									/>
+								);
+							}
+							return null;
+						}}
+					>
 						{window.type === 'command' && (
 							<TerminalCommand
 								onCommand={handleTerminalCommand}
@@ -360,6 +414,8 @@ function MainTerminalInterface() {
 								windows={windows}
 								className="h-full"
 								isFocused={focusedWindowId === window.id}
+								onLog={addLog}
+								windowId={window.id}
 							/>
 						)}
 						{window.type === 'process' && (

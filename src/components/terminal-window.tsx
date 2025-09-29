@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
 interface TerminalWindowProps {
   window: WindowConfig;
   children: ReactNode;
+  renderPane?: (paneIndex: number, paneType: string, paneData?: Record<string, unknown>) => ReactNode;
 }
 
-export function TerminalWindow({ window, children }: TerminalWindowProps) {
-  const { focusWindow, updateWindow, closeWindow, minimizeWindow, maximizeWindow, focusedWindowId } = useWindowManager();
+export function TerminalWindow({ window, children, renderPane }: TerminalWindowProps) {
+  const { focusWindow, updateWindow, closeWindow, minimizeWindow, maximizeWindow, focusedWindowId, focusPane } = useWindowManager();
   const windowRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -192,7 +193,28 @@ export function TerminalWindow({ window, children }: TerminalWindowProps) {
 
       {/* Window Content */}
       <div className="flex-1 overflow-hidden h-[calc(100%-32px)]">
-        {children}
+        {window.splitLayout && window.splitLayout !== 'none' && window.splitPanes && renderPane ? (
+          <div className={cn(
+            'flex h-full',
+            window.splitLayout === 'horizontal' ? 'flex-row' : 'flex-col'
+          )}>
+            {window.splitPanes.map((pane, index) => (
+              <div
+                key={index}
+                className={cn(
+                  'flex-1 overflow-hidden cursor-pointer',
+                  index > 0 && window.splitLayout === 'horizontal' && 'border-l border-gits-cyan/30',
+                  index > 0 && window.splitLayout === 'vertical' && 'border-t border-gits-cyan/30'
+                )}
+                onClick={() => focusPane(window.id, index)}
+              >
+                {renderPane(index, pane.type, pane.data)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          children
+        )}
       </div>
 
       {/* Resize Handle */}

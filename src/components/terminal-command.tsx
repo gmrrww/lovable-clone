@@ -15,8 +15,11 @@ interface TerminalCommandProps {
   isLoading?: boolean;
   loadingProgress?: number;
   className?: string;
-  windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean; isMaximized: boolean }>;
+  windows?: Array<{ id: string; title: string; type: string; isMinimized: boolean; isMaximized: boolean; splitPanes?: Array<{ type: string }> }>;
   isFocused?: boolean;
+  onLog?: (level: 'info' | 'warning' | 'error' | 'success', category: 'system' | 'build' | 'window' | 'api' | 'user', message: string) => void;
+  windowId?: string;
+  paneIndex?: number;
 }
 
 const WELCOME_SEQUENCE = [
@@ -55,7 +58,10 @@ export function TerminalCommand({
   loadingProgress = 0,
   className,
   windows = [],
-  isFocused = true
+  isFocused = true,
+  onLog,
+  windowId,
+  paneIndex
 }: TerminalCommandProps) {
   const [commands, setCommands] = useState<Command[]>([]);
   const [currentInput, setCurrentInput] = useState('');
@@ -67,6 +73,7 @@ export function TerminalCommand({
   const [, setCursorPosition] = useState(0);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedSuggestion, setSelectedSuggestion] = useState(-1);
+  const [exitConfirmMode, setExitConfirmMode] = useState(false);
 
   // Auto-focus input
   useEffect(() => {
@@ -82,7 +89,9 @@ export function TerminalCommand({
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.font = '14px "Fira Code", "JetBrains Mono", monospace';
-        const width = ctx.measureText(currentInput).width;
+        // Ensure we measure the full text including spaces by adding a visible character
+        const measuredText = currentInput || '';
+        const width = ctx.measureText(measuredText).width;
         setCursorPosition(width);
       }
     }
@@ -173,8 +182,70 @@ export function TerminalCommand({
   };
 
   const processCommand = async (input: string) => {
-    const trimmedInput = input.trim().toLowerCase();
-    const [command, ...args] = trimmedInput.split(' ');
+    const trimmedInput = input.trim();
+    const trimmedLower = trimmedInput.toLowerCase();
+
+    // Handle exit confirmation mode
+    if (exitConfirmMode) {
+      const response = trimmedLower;
+
+      if (response === 'y' || response === 'yes') {
+        const output = [
+          "Terminating neural connection...",
+          "Ghost protocol disengaged",
+          "Closing application...",
+          ""
+        ];
+
+        const newCommand: Command = {
+          input,
+          output,
+          timestamp: new Date(),
+          status: 'info'
+        };
+        setCommands(prev => [...prev, newCommand]);
+        setExitConfirmMode(false);
+
+        // Close the browser tab/window
+        setTimeout(() => {
+          window.close();
+          // If window.close() doesn't work (some browsers block it), show a message
+          setTimeout(() => {
+            const fallbackOutput = [
+              "Unable to close window automatically.",
+              "Please close this tab manually.",
+              ""
+            ];
+            const fallbackCommand: Command = {
+              input: '',
+              output: fallbackOutput,
+              timestamp: new Date(),
+              status: 'info'
+            };
+            setCommands(prev => [...prev, fallbackCommand]);
+          }, 1000);
+        }, 1000);
+      } else {
+        // Anything else (including empty/Enter) is treated as 'no'
+        const output = [
+          "Exit cancelled.",
+          "Maintaining neural connection.",
+          ""
+        ];
+
+        const newCommand: Command = {
+          input,
+          output,
+          timestamp: new Date(),
+          status: 'info'
+        };
+        setCommands(prev => [...prev, newCommand]);
+        setExitConfirmMode(false);
+      }
+      return;
+    }
+
+    const [command, ...args] = trimmedLower.split(' ');
 
     // Add to command history
     setCommandHistory(prev => [...prev, input]);
@@ -234,12 +305,19 @@ export function TerminalCommand({
 
       case 'ping':
         const latency = Math.floor(Math.random() * 20) + 5;
+        const quality = latency < 10 ? 'EXCELLENT' : latency < 20 ? 'GOOD' : 'FAIR';
         output = [
           `PING neural-interface.section9.net`,
           `64 bytes from 192.168.1.1: icmp_seq=1 time=${latency}ms`,
-          `Connection quality: ${latency < 10 ? 'EXCELLENT' : latency < 20 ? 'GOOD' : 'FAIR'}`,
+          `Connection quality: ${quality}`,
           ""
         ];
+
+        // Log to neural core
+        if (onLog) {
+          onLog('info', 'system', `Neural ping received: ${latency}ms latency (${quality})`);
+          onLog('success', 'api', `Neural interface connection verified ✓`);
+        }
         break;
 
       case 'whoami':
@@ -377,6 +455,9 @@ export function TerminalCommand({
             "Split created successfully",
             ""
           ];
+          if (onCommand) {
+            await onCommand(`split ${direction}`);
+          }
         } else {
           output = ["ERROR: Invalid split direction", "Usage: split [horizontal|vertical]"];
           status = 'error';
@@ -398,13 +479,45 @@ export function TerminalCommand({
         break;
 
       case 'exit':
-        output = [
-          "Terminating neural connection...",
-          "Ghost protocol disengaged",
-          "Connection closed",
-          ""
-        ];
-        // Could trigger a logout or redirect
+        // Count total command terminals (including split panes)
+        let totalCommandTerminals = 0;
+        windows.forEach(w => {
+          if (w.type === 'command') {
+            if (w.splitPanes && w.splitPanes.length > 0) {
+              totalCommandTerminals += w.splitPanes.filter(p => p.type === 'command').length;
+            } else {
+              totalCommandTerminals += 1;
+            }
+          }
+        });
+
+        if (totalCommandTerminals > 1) {
+          // Multiple terminals: close this pane/window
+          output = [
+            "Terminating terminal session...",
+            "Ghost protocol disengaged",
+            "Connection closed",
+            ""
+          ];
+          if (onCommand && windowId) {
+            // If this is a split pane, close just the pane
+            if (paneIndex !== undefined) {
+              await onCommand(`closepane ${windowId} ${paneIndex}`);
+            } else {
+              // Otherwise close the entire window
+              await onCommand(`kill ${windowId}`);
+            }
+          }
+        } else {
+          // Last terminal: enter confirmation mode
+          output = [
+            "WARNING: Last terminal window",
+            "This will close the application.",
+            "Are you sure you want to exit? (y/N): ",
+            ""
+          ];
+          setExitConfirmMode(true);
+        }
         break;
 
       case '':
@@ -437,7 +550,8 @@ export function TerminalCommand({
       if (suggestions.length > 0 && selectedSuggestion >= 0) {
         // Apply selected suggestion
         applySuggestion(suggestions[selectedSuggestion]);
-      } else if (currentInput.trim()) {
+      } else if (currentInput.trim() || exitConfirmMode) {
+        // Allow empty input in exit confirmation mode
         processCommand(currentInput);
         setCurrentInput('');
         setSuggestions([]);
@@ -589,7 +703,9 @@ export function TerminalCommand({
         onClick={handleTerminalClick}
       >
         <div className="flex items-center space-x-2">
-          <span className="text-gits-green font-mono">root@q:~$</span>
+          <span className="text-gits-green font-mono">
+            {exitConfirmMode ? '(y/N):' : 'root@q:~$'}
+          </span>
           <div className="flex-1 relative">
             <input
               ref={inputRef}
@@ -598,11 +714,11 @@ export function TerminalCommand({
               onChange={(e) => setCurrentInput(e.target.value)}
               onKeyDown={handleKeyDown}
               className="w-full bg-transparent border-none outline-none text-transparent font-mono placeholder-gits-cyan/50"
-              placeholder="Enter command..."
+              placeholder={exitConfirmMode ? "Type 'y' or 'n' (default: n)" : "Enter command..."}
               disabled={isLoading}
             />
             <div className="absolute top-0 left-0 pointer-events-none text-gits-cyan font-mono flex">
-              <span>{currentInput}</span>
+              <span style={{ whiteSpace: 'pre' }}>{currentInput}</span>
               {isFocused && <span className="terminal-cursor">█</span>}
             </div>
           </div>
