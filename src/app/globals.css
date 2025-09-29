@@ -289,6 +289,26 @@
   animation: cursor-blink 1s infinite;
 }
 
+/* CRT Block Cursor for Terminal Input */
+.terminal-input-cursor {
+  caret-color: var(--gits-cyan);
+  caret-shape: block;
+}
+
+/* For browsers that don't support caret-shape, use a thicker caret */
+@supports not (caret-shape: block) {
+  .terminal-input-cursor {
+    caret-color: var(--gits-cyan);
+  }
+
+  /* Make the caret appear thicker using text-shadow */
+  .terminal-input-cursor:focus {
+    text-shadow:
+      0.5px 0 0 var(--gits-cyan),
+      -0.5px 0 0 var(--gits-cyan);
+  }
+}
+
 /* Style the native input cursor as a block */
 .terminal-input {
   caret-shape: block !important;
@@ -477,3 +497,47 @@
 .text-gits-orange { color: #FF6600; }
 .bg-gits-orange { background-color: #FF6600; }
 .border-gits-orange { border-color: #FF6600; }
+
+/* Window Dock Styles */
+.dock-container {
+  backdrop-filter: blur(12px);
+  box-shadow:
+    -2px 0 10px rgba(0, 255, 209, 0.1),
+    inset 1px 0 0 rgba(0, 255, 209, 0.2);
+}
+
+.dock-icon-wrapper {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.dock-icon {
+  transform-origin: center;
+  will-change: box-shadow, opacity;
+  position: relative;
+}
+
+.dock-icon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(45deg, transparent, rgba(0, 255, 209, 0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.dock-icon:hover::after {
+  opacity: 1;
+}
+
+/* Dock magnification animation */
+@keyframes dock-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.dock-icon:hover {
+  animation: dock-bounce 0.5s ease;
+}

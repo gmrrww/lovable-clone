@@ -11,6 +11,7 @@ import { NeuralVisualizer } from '@/components/neural-visualizer';
 import { CodeViewer, createCodeFiles } from '@/components/code-viewer';
 import { ASCIIPreview } from '@/components/ascii-preview';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
+import { WindowDock } from '@/components/window-dock';
 
 // Cyberpunk Terminal Components
 
@@ -445,6 +446,9 @@ function MainTerminalInterface() {
 					</TerminalWindow>
 				))}
 			</div>
+
+			{/* Window Dock */}
+			<WindowDock windows={windows} />
 
 			{/* Taskbar */}
 			<div className="absolute bottom-0 left-0 right-0 h-10 bg-gits-dark-secondary border-t border-gits-cyan/30 flex items-center px-4 z-50">

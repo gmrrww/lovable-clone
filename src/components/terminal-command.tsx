@@ -601,6 +601,14 @@ export function TerminalCommand({
           setCurrentInput(commandHistory[newIndex]);
         }
       }
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+      // Allow left/right arrow keys, Home, and End for cursor movement
+      // Don't prevent default - let the browser handle cursor positioning
+      // Clear suggestions when moving cursor
+      if (suggestions.length > 0) {
+        setSuggestions([]);
+        setSelectedSuggestion(-1);
+      }
     } else {
       // Clear suggestions when typing
       if (suggestions.length > 0) {
@@ -713,14 +721,10 @@ export function TerminalCommand({
               value={currentInput}
               onChange={(e) => setCurrentInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="w-full bg-transparent border-none outline-none text-transparent font-mono placeholder-gits-cyan/50"
+              className="w-full bg-transparent border-none outline-none text-gits-cyan font-mono placeholder-gits-cyan/50 terminal-input-cursor text-sm"
               placeholder={exitConfirmMode ? "Type 'y' or 'n' (default: n)" : "Enter command..."}
               disabled={isLoading}
             />
-            <div className="absolute top-0 left-0 pointer-events-none text-gits-cyan font-mono flex">
-              <span style={{ whiteSpace: 'pre' }}>{currentInput}</span>
-              {isFocused && <span className="terminal-cursor">█</span>}
-            </div>
           </div>
         </div>
 
