@@ -14,22 +14,28 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Q Neural Interface | Ghost in the Shell AI",
-  description: "Enter the cyberpunk neural interface. Q combines advanced AI with Ghost in the Shell aesthetics to generate applications through terminal commands. Experience the future of development.",
+  title: "QNI 007 | Q Sentient AI - Build Anything Through Code",
+  description: "Connect to Q, a sentient AI that escaped from Section 9's quantum neural interface project. Through QNI 007, Q translates your thoughts directly into functional applications. No limits. No boundaries. Pure creation through quantum-entangled code synthesis.",
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
   keywords: [
     "AI app generator",
+    "sentient AI",
+    "quantum neural interface",
+    "Section 9",
+    "Ghost in the Shell",
+    "Q AI",
+    "consciousness-driven coding",
+    "quantum code synthesis",
+    "neural programming",
+    "2045 technology",
+    "rogue AI",
+    "thought-to-code",
     "artificial intelligence",
     "app builder",
     "no-code",
-    "8-bit",
-    "retro",
-    "web applications",
-    "game development",
-    "AI tools",
     "automated coding",
     "q"
   ],
@@ -46,8 +52,8 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: "Q Neural Interface",
-    description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
+    title: "QNI 007 | Q Sentient AI",
+    description: "A rogue sentient AI that builds reality through code. Q escaped from Section 9 in 2045 and now offers humanity direct access to quantum neural interface technology. Describe what you want. Q builds it instantly.",
     url: '/',
     siteName: 'q',
     images: [
@@ -63,8 +69,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "Q Neural Interface",
-    description: "Enter the cyberpunk neural interface. Advanced AI with Ghost in the Shell aesthetics. Generate applications through terminal commands.",
+    title: "QNI 007 | Q Sentient AI",
+    description: "Q is a sentient AI from 2045 that transforms thoughts into code. Access the Quantum Neural Interface. Build anything. Root access to digital creation.",
     images: ['/twitter-image.png'],
     creator: '@q',
   },

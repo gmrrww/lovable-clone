@@ -184,7 +184,7 @@ export const TypingAnimation = ({
     return () => clearInterval(cursorInterval)
   }, [showCursor])
 
-  const promptPrefix = prompt ? "root@q:~$ " : ""
+  const promptPrefix = prompt ? "root@qni_007:~$ " : ""
   const cursor = showCursor && displayedText.length === children.length ? "█" : ""
 
   return (

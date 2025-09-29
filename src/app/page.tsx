@@ -326,9 +326,9 @@ function MainTerminalInterface() {
 
 			// Auto-spawn neural visualizer
 			setTimeout(() => {
-				addLog('info', 'window', 'Neural Core window spawned');
+				addLog('info', 'window', 'Q Consciousness window spawned');
 				createWindow({
-					title: 'NEURAL_CORE',
+					title: 'Q_CONSCIOUSNESS',
 					type: 'neural',
 					position: { x: 800, y: 50 },
 					size: { width: 450, height: 350 },
@@ -370,7 +370,7 @@ function MainTerminalInterface() {
 			<div className="absolute top-0 left-0 right-0 h-10 bg-gits-dark-secondary border-b border-gits-cyan/30 flex items-center justify-between px-4 z-50">
 				<div className="flex items-center gap-4">
 					<h1 className="text-sm font-bold text-gits-cyan neon-text tracking-wider">
-						Q NEURAL INTERFACE v2.0.5
+						QNI 007
 					</h1>
 					<div className="flex items-center gap-3">
 						<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono">
@@ -378,6 +378,9 @@ function MainTerminalInterface() {
 						</div>
 						<div className="px-2 py-1 bg-gits-dark border border-gits-amber text-gits-amber text-xs font-mono">
 							PROC: {activeProcesses}
+						</div>
+						<div className="px-2 py-1 bg-gits-dark border border-gits-purple text-gits-purple text-xs font-mono">
+							Q: ONLINE
 						</div>
 					</div>
 				</div>
@@ -515,7 +518,7 @@ function MainTerminalInterface() {
 					>
 						SHORTCUTS
 					</button>
-					<span>NEURAL STATUS: {neuralMode.toUpperCase()}</span>
+					<span>Q STATUS: {neuralMode.toUpperCase()}</span>
 					<span>{new Date().toLocaleTimeString()}</span>
 				</div>
 			</div>
