@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useWindowManager, WindowConfig } from './window-manager';
 import { cn } from '@/lib/utils';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/8bit/resizable';
 
 interface TerminalWindowProps {
   window: WindowConfig;
@@ -232,24 +233,33 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
       {/* Window Content */}
       <div className="flex-1 overflow-hidden h-[calc(100%-32px)]">
         {window.splitLayout && window.splitLayout !== 'none' && window.splitPanes && renderPane ? (
-          <div className={cn(
-            'flex h-full',
-            window.splitLayout === 'horizontal' ? 'flex-row' : 'flex-col'
-          )}>
-            {window.splitPanes.map((pane, index) => (
-              <div
-                key={index}
-                className={cn(
-                  'flex-1 overflow-hidden cursor-pointer',
-                  index > 0 && window.splitLayout === 'horizontal' && 'border-l border-gits-cyan/30',
-                  index > 0 && window.splitLayout === 'vertical' && 'border-t border-gits-cyan/30'
-                )}
-                onClick={() => focusPane(window.id, index)}
-              >
-                {renderPane(index, pane.type, pane.data)}
-              </div>
-            ))}
-          </div>
+          <ResizablePanelGroup
+            direction={window.splitLayout}
+            autoSaveId={`terminal-split-${window.id}`}
+          >
+            {window.splitPanes.flatMap((pane, index, panes) => {
+              const panel = (
+                <ResizablePanel
+                  key={`panel-${index}`}
+                  defaultSize={50}
+                  minSize={20}
+                >
+                  <div
+                    className="h-full overflow-hidden cursor-pointer"
+                    onClick={() => focusPane(window.id, index)}
+                  >
+                    {renderPane(index, pane.type, pane.data)}
+                  </div>
+                </ResizablePanel>
+              );
+
+              // Add handle between panels, but not after the last one
+              if (index < panes.length - 1) {
+                return [panel, <ResizableHandle key={`handle-${index}`} />];
+              }
+              return [panel];
+            })}
+          </ResizablePanelGroup>
         ) : (
           children
         )}

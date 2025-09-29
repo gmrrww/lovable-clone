@@ -15,6 +15,7 @@ import {
   X
 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/8bit/resizable';
 
 interface CodeFile {
   name: string;
@@ -305,26 +306,35 @@ export function CodeViewer({
         )}
       </div>
 
-      {/* Main content area - sidebar layout */}
-      <div className="flex-1 flex overflow-hidden">
+      {/* Main content area - resizable sidebar layout */}
+      <ResizablePanelGroup
+        direction="horizontal"
+        className="flex-1"
+        autoSaveId="code-viewer-layout"
+      >
         {/* Left sidebar - File tree */}
-        <div className="w-64 border-r border-gits-cyan/30 bg-gits-dark-secondary/30 flex flex-col">
-          <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary">
-            <div className="text-xs text-gits-cyan font-bold">FILE EXPLORER</div>
+        <ResizablePanel defaultSize={25} minSize={15} maxSize={40}>
+          <div className="h-full border-r border-gits-cyan/30 bg-gits-dark-secondary/30 flex flex-col">
+            <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary">
+              <div className="text-xs text-gits-cyan font-bold">FILE EXPLORER</div>
+            </div>
+            <div className="flex-1 overflow-auto p-3 scan-lines">
+              {files.length > 0 ? (
+                renderFileTree()
+              ) : (
+                <div className="text-center text-gits-cyan/60 py-8 text-xs">
+                  NO FILES LOADED
+                </div>
+              )}
+            </div>
           </div>
-          <div className="flex-1 overflow-auto p-3 scan-lines">
-            {files.length > 0 ? (
-              renderFileTree()
-            ) : (
-              <div className="text-center text-gits-cyan/60 py-8 text-xs">
-                NO FILES LOADED
-              </div>
-            )}
-          </div>
-        </div>
+        </ResizablePanel>
+
+        <ResizableHandle />
 
         {/* Right content area - Code viewer */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <ResizablePanel defaultSize={75} minSize={30}>
+          <div className="h-full flex flex-col overflow-hidden">
           {/* File tabs - Only show open files */}
           {openFiles.length > 0 && (
             <div className="border-b border-gits-cyan/30 p-2 bg-gits-dark-secondary/50 overflow-x-auto">
@@ -370,8 +380,9 @@ export function CodeViewer({
               {renderContent()}
             </div>
           </div>
-        </div>
-      </div>
+          </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
 
       {/* Status bar */}
       <div className="border-t border-gits-cyan/30 p-2 bg-gits-dark-secondary text-xs text-gits-cyan/60 flex items-center justify-between">
