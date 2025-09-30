@@ -8,6 +8,7 @@ import { createCodeFiles } from './code-viewer';
 interface ASCIIPreviewProps {
   url?: string;
   className?: string;
+  windowId?: string;
   chatData?: {
     id: string;
     demo: string;
@@ -21,11 +22,12 @@ interface ASCIIPreviewProps {
   };
 }
 
-export function ASCIIPreview({ url, className, chatData }: ASCIIPreviewProps) {
+export function ASCIIPreview({ url, className, windowId, chatData }: ASCIIPreviewProps) {
   const [iframeError, setIframeError] = useState(false);
   const [resolution, setResolution] = useState({ cols: 80, rows: 24 });
   const contentRef = useRef<HTMLDivElement>(null);
-  const { createWindow } = useWindowManager();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const { createWindow, focusWindow } = useWindowManager();
 
   const handleSpawnCodeViewer = () => {
     // Check if this is demo mode (no files available)
@@ -77,6 +79,24 @@ export function ASCIIPreview({ url, className, chatData }: ASCIIPreviewProps) {
 
     return () => resizeObserver.disconnect();
   }, []);
+
+  // Detect when iframe is clicked and bring window to foreground
+  useEffect(() => {
+    if (!windowId) return;
+
+    const handleWindowBlur = () => {
+      // Check if the iframe has focus after a small delay
+      setTimeout(() => {
+        const iframe = iframeRef.current;
+        if (iframe && document.activeElement === iframe) {
+          focusWindow(windowId);
+        }
+      }, 0);
+    };
+
+    window.addEventListener('blur', handleWindowBlur);
+    return () => window.removeEventListener('blur', handleWindowBlur);
+  }, [windowId, focusWindow]);
 
 
   const renderContent = () => {
@@ -130,6 +150,7 @@ export function ASCIIPreview({ url, className, chatData }: ASCIIPreviewProps) {
         {/* Iframe Container */}
         <div className="flex-1 relative">
           <iframe
+            ref={iframeRef}
             src={previewUrl}
             className="w-full h-full border-2 border-gits-cyan/20 bg-white"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation allow-downloads"

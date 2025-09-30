@@ -28,7 +28,7 @@ interface Chat {
 }
 
 function MainTerminalInterface() {
-	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId, splitWindow, closePane } = useWindowManager();
+	const { createWindow, windows, focusWindow, closeWindow, focusedWindowId, splitWindow, closePane, minimizeWindow } = useWindowManager();
 	const { logs, addLog } = useSystemLogger();
 	const { shortcuts } = useKeyboardShortcuts();
 	const [currentChat, setCurrentChat] = useState<Chat | null>(null);
@@ -470,6 +470,7 @@ function MainTerminalInterface() {
 							<ASCIIPreview
 								url={typeof window.data?.url === 'string' ? window.data.url : undefined}
 								chatData={window.data?.chatData as { id: string; demo: string; description?: string; timestamp?: Date } | undefined}
+								windowId={window.id}
 								className="h-full"
 							/>
 						)}
@@ -493,9 +494,13 @@ function MainTerminalInterface() {
 							}`}
 							onClick={() => {
 								if (window.isMinimized) {
+									// First click: restore and bring to front
 									focusWindow(window.id);
+								} else if (focusedWindowId === window.id) {
+									// Second click: minimize if already focused
+									minimizeWindow(window.id);
 								} else {
-									// Toggle minimize/focus
+									// First click: bring to front if not focused
 									focusWindow(window.id);
 								}
 							}}

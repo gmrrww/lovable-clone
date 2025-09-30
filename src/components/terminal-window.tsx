@@ -140,8 +140,8 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
       };
 
   const handleWindowClick = () => {
-    // Focus window on any click within it, but not during resize/drag
-    if (!isFocused && !isDragging && !isResizing) {
+    // Focus window on any click to bring it to the front
+    if (!isDragging && !isResizing) {
       focusWindow(window.id);
     }
   };
