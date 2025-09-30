@@ -131,7 +131,7 @@ export function useKeyboardShortcuts() {
             title: `CODE_${Date.now().toString().slice(-4)}`,
             type: 'code',
             position: { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 },
-            size: { width: 600, height: 500 },
+            size: { width: 900, height: 700 },
             isMinimized: false,
             isMaximized: false,
             data: { files: [] }
@@ -158,7 +158,7 @@ export function useKeyboardShortcuts() {
             title: `PREVIEW_${Date.now().toString().slice(-4)}`,
             type: 'preview',
             position: { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 },
-            size: { width: 550, height: 450 },
+            size: { width: 850, height: 650 },
             isMinimized: false,
             isMaximized: false,
             data: { url: '' }

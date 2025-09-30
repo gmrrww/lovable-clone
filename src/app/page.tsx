@@ -143,7 +143,7 @@ function MainTerminalInterface() {
 							title: `DEMO_${chat.id.slice(5, 11).toUpperCase()}`,
 							type: 'preview',
 							position: { x: 400, y: 100 },
-							size: { width: 600, height: 500 },
+							size: { width: 850, height: 650 },
 							isMinimized: false,
 							isMaximized: false,
 							data: {
@@ -174,7 +174,7 @@ function MainTerminalInterface() {
 						title: `PREVIEW_${chat.id.slice(0, 6).toUpperCase()}`,
 						type: 'preview',
 						position: { x: 400, y: 100 },
-						size: { width: 600, height: 500 },
+						size: { width: 850, height: 650 },
 						isMinimized: false,
 						isMaximized: false,
 						data: {
@@ -240,8 +240,8 @@ function MainTerminalInterface() {
 			const sizes = {
 				process: { width: 500, height: 400 },
 				neural: { width: 450, height: 350 },
-				code: { width: 600, height: 500 },
-				preview: { width: 550, height: 450 }
+				code: { width: 900, height: 700 },
+				preview: { width: 850, height: 650 }
 			};
 
 			createWindow({
@@ -352,7 +352,7 @@ function MainTerminalInterface() {
 					title: event.data.title || 'CODE_VIEWER',
 					type: 'code',
 					position: { x: 250, y: 80 },
-					size: { width: 650, height: 500 },
+					size: { width: 900, height: 700 },
 					isMinimized: false,
 					isMaximized: false,
 					data: { files: codeFiles }

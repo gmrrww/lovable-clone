@@ -376,7 +376,7 @@ export function NeuralVisualizer({
             </div>
           </div>
           <div className="text-xs text-gits-cyan/60">
-            LOGS: {systemLogs.length + logs.length} | MEM: {systemStats.memoryUsage.toFixed(0)}%
+            LOGS: {systemLogs.length + logs.length}
           </div>
         </div>
       </div>
