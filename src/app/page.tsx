@@ -331,7 +331,7 @@ function MainTerminalInterface() {
 					title: 'Q_CONSCIOUSNESS',
 					type: 'neural',
 					position: { x: 800, y: 50 },
-					size: { width: 450, height: 350 },
+					size: { width: 450, height: 400 },
 					isMinimized: false,
 					isMaximized: false
 				});

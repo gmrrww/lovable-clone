@@ -202,68 +202,159 @@ export function NeuralVisualizer({
   }, [isActive, mode, animationFrame, currentThought]);
 
   const renderNetwork = () => {
-    const lines: React.ReactNode[] = [];
-    const nodeElements: React.ReactNode[] = [];
+    const centerX = 50;
+    const centerY = 50;
+    const numLines = 8;
+    const lineLength = 35;
+    const elements: React.ReactNode[] = [];
 
-    // Render connections
-    connections.forEach((conn, index) => {
-      const fromNode = nodes.find(n => n.id === conn.from);
-      const toNode = nodes.find(n => n.id === conn.to);
+    const isActive = mode !== 'idle';
+    const frame = animationFrame % 100;
 
-      if (fromNode && toNode) {
-        const intensity = conn.active ? (Math.abs(conn.weight) * (fromNode.activation + toNode.activation) / 2) : 0;
-        const color = intensity > 0.5 ? 'text-gits-cyan' : intensity > 0.2 ? 'text-gits-cyan/60' : 'text-gits-cyan/20';
+    // Radiating energy lines
+    for (let i = 0; i < numLines; i++) {
+      const angle = (i / numLines) * Math.PI * 2;
+      const endX = centerX + Math.cos(angle) * lineLength;
+      const endY = centerY + Math.sin(angle) * lineLength;
 
-        // Draw ASCII connection
-        const char = conn.active && intensity > 0.5 ? '═' : conn.active ? '─' : '·';
+      const lineActive = isActive && connections[i % connections.length]?.active;
+      const lineIntensity = lineActive ? 0.8 : 0.3;
 
-        lines.push(
-          <span
-            key={`conn-${index}`}
-            className={cn(color, 'absolute font-mono')}
-            style={{
-              left: `${Math.min(fromNode.x, toNode.x) * 8 + 16}px`,
-              top: `${Math.min(fromNode.y, toNode.y) * 16 + 8}px`,
-            }}
+      // Main line
+      elements.push(
+        <line
+          key={`line-${i}`}
+          x1={`${centerX}%`}
+          y1={`${centerY}%`}
+          x2={`${endX}%`}
+          y2={`${endY}%`}
+          stroke={lineActive ? '#00ffd1' : '#00ffd144'}
+          strokeWidth={lineActive ? 2 : 1}
+          opacity={lineIntensity}
+        />
+      );
+
+      // Traveling signal dots
+      if (isActive && (frame + i * 12) % 40 < 30) {
+        const progress = ((frame + i * 12) % 40) / 30;
+        const signalX = centerX + Math.cos(angle) * lineLength * progress;
+        const signalY = centerY + Math.sin(angle) * lineLength * progress;
+
+        elements.push(
+          <circle
+            key={`signal-${i}`}
+            cx={`${signalX}%`}
+            cy={`${signalY}%`}
+            r={2}
+            fill="#00ff88"
+            opacity={Math.sin(progress * Math.PI) * 0.8}
           >
-            {char}
-          </span>
+            <animate
+              attributeName="r"
+              values="2;3;2"
+              dur="0.5s"
+              repeatCount="indefinite"
+            />
+          </circle>
         );
       }
-    });
 
-    // Render nodes
-    nodes.forEach(node => {
-      const intensity = node.activation;
-      const nodeChar = node.type === 'input' ? '◐' : node.type === 'output' ? '◑' : '●';
-      const color = intensity > 0.7 ? 'text-gits-green' :
-                   intensity > 0.4 ? 'text-gits-cyan' :
-                   intensity > 0.1 ? 'text-gits-cyan/60' : 'text-gits-cyan/30';
-
-      nodeElements.push(
-        <div
-          key={node.id}
-          className={cn('absolute font-mono text-lg', color)}
-          style={{
-            left: `${node.x * 8}px`,
-            top: `${node.y * 16}px`,
-            textShadow: intensity > 0.5 ? '0 0 10px currentColor' : 'none'
-          }}
-        >
-          {nodeChar}
-          {node.label && (
-            <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 text-xs text-gits-cyan/60 whitespace-nowrap">
-              {node.label}
-            </div>
-          )}
-        </div>
+      // Outer nodes with sequential pulsing
+      const nodePulse = (frame + i * 12) % 80 < 10;
+      elements.push(
+        <circle
+          key={`node-${i}`}
+          cx={`${endX}%`}
+          cy={`${endY}%`}
+          r={nodePulse && isActive ? 4 : 3}
+          fill={nodePulse && isActive ? '#00ffd1' : '#00ffd166'}
+          opacity={nodePulse && isActive ? 1 : 0.6}
+        />
       );
-    });
 
-    return { lines, nodeElements };
+      // Web connections between adjacent nodes
+      if (i < numLines - 1) {
+        const nextAngle = ((i + 1) / numLines) * Math.PI * 2;
+        const nextEndX = centerX + Math.cos(nextAngle) * lineLength;
+        const nextEndY = centerY + Math.sin(nextAngle) * lineLength;
+
+        elements.push(
+          <line
+            key={`web-${i}`}
+            x1={`${endX}%`}
+            y1={`${endY}%`}
+            x2={`${nextEndX}%`}
+            y2={`${nextEndY}%`}
+            stroke="#00ffd122"
+            strokeWidth={1}
+            opacity={0.3}
+          />
+        );
+      }
+    }
+
+    // Close the web (connect last to first)
+    const firstAngle = 0;
+    const lastAngle = ((numLines - 1) / numLines) * Math.PI * 2;
+    const firstEndX = centerX + Math.cos(firstAngle) * lineLength;
+    const firstEndY = centerY + Math.sin(firstAngle) * lineLength;
+    const lastEndX = centerX + Math.cos(lastAngle) * lineLength;
+    const lastEndY = centerY + Math.sin(lastAngle) * lineLength;
+
+    elements.push(
+      <line
+        key="web-close"
+        x1={`${lastEndX}%`}
+        y1={`${lastEndY}%`}
+        x2={`${firstEndX}%`}
+        y2={`${firstEndY}%`}
+        stroke="#00ffd122"
+        strokeWidth={1}
+        opacity={0.3}
+      />
+    );
+
+    // Center core with layered glow
+    const coreSize = mode === 'idle' ? 6 : mode === 'thinking' ? 8 : 10;
+    elements.push(
+      <g key="core">
+        <circle
+          cx={`${centerX}%`}
+          cy={`${centerY}%`}
+          r={coreSize * 1.5}
+          fill="#00ffd1"
+          opacity={isActive ? 0.2 : 0.1}
+        />
+        <circle
+          cx={`${centerX}%`}
+          cy={`${centerY}%`}
+          r={coreSize}
+          fill="#00ffd1"
+          opacity={isActive ? 0.6 : 0.3}
+        >
+          {isActive && (
+            <animate
+              attributeName="opacity"
+              values="0.6;0.9;0.6"
+              dur="2s"
+              repeatCount="indefinite"
+            />
+          )}
+        </circle>
+        <circle
+          cx={`${centerX}%`}
+          cy={`${centerY}%`}
+          r={coreSize / 2}
+          fill="#00ff88"
+          opacity={0.9}
+        />
+      </g>
+    );
+
+    return elements;
   };
 
-  const { lines, nodeElements } = renderNetwork();
+  const network = renderNetwork();
 
   return (
     <div className={cn('h-full bg-gits-dark font-mono overflow-hidden relative', className)}>
@@ -291,73 +382,60 @@ export function NeuralVisualizer({
       </div>
 
       {/* Neural Network Visualization */}
-      <div ref={containerRef} className="flex-1 relative p-4 overflow-hidden">
-        <div className="relative w-full h-full">
-          {/* Background grid */}
-          <div className="absolute inset-0 opacity-10">
-            {Array.from({ length: 20 }).map((_, i) => (
-              <div
-                key={`grid-h-${i}`}
-                className="absolute w-full border-t border-gits-cyan/20"
-                style={{ top: `${i * 5}%` }}
-              />
-            ))}
-            {Array.from({ length: 20 }).map((_, i) => (
-              <div
-                key={`grid-v-${i}`}
-                className="absolute h-full border-l border-gits-cyan/20"
-                style={{ left: `${i * 5}%` }}
-              />
-            ))}
+      <div ref={containerRef} className="relative p-4 h-40 overflow-hidden">
+        {/* Radar sweep */}
+        {isActive && (
+          <div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            style={{
+              animation: 'radar-sweep 4s linear infinite'
+            }}
+          >
+            <div
+              className="h-full w-0.5 bg-gradient-to-b from-transparent via-gits-cyan/40 to-transparent"
+              style={{ transformOrigin: 'center' }}
+            />
           </div>
+        )}
 
-          {/* Neural network */}
-          <div className="relative w-full h-full">
-            {lines}
-            {nodeElements}
-          </div>
-
-          {/* Signal waves */}
-          {isActive && mode !== 'idle' && (
-            <div className="absolute inset-0 pointer-events-none">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={`wave-${i}`}
-                  className={cn(
-                    'absolute w-full h-0.5 bg-gradient-to-r from-transparent via-gits-cyan to-transparent opacity-60',
-                    'animate-pulse'
-                  )}
-                  style={{
-                    top: `${20 + i * 30}%`,
-                    animationDelay: `${i * 0.5}s`,
-                    animationDuration: '2s'
-                  }}
-                />
-              ))}
+        {/* Pulse rings */}
+        {isActive && (
+          <>
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              style={{
+                animation: 'pulse-ring 3s ease-out infinite'
+              }}
+            >
+              <div className="w-4 h-4 rounded-full border-2 border-gits-cyan" />
             </div>
-          )}
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              style={{
+                animation: 'pulse-ring 3s ease-out infinite 1s'
+              }}
+            >
+              <div className="w-4 h-4 rounded-full border-2 border-gits-cyan" />
+            </div>
+          </>
+        )}
+
+        {/* Energy web visualization */}
+        <div className="relative w-full h-full">
+          <svg className="absolute inset-0 w-full h-full pointer-events-none">
+            {network}
+          </svg>
         </div>
       </div>
 
-      {/* System Status */}
+      {/* System Log */}
       <div className="border-t border-gits-cyan/30 p-3 bg-gits-dark-secondary/50">
-        <div className="grid grid-cols-2 gap-4 mb-3">
-          <div className="space-y-1">
-            <div className="text-xs text-gits-cyan/80">UPTIME: {Math.floor(systemStats.uptime / 60)}m {systemStats.uptime % 60}s</div>
-            <div className="text-xs text-gits-cyan/80">MEM: {systemStats.memoryUsage.toFixed(1)}%</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xs text-gits-cyan/80">CPU: {systemStats.cpuUsage.toFixed(1)}%</div>
-            <div className="text-xs text-gits-cyan/80">CONN: {systemStats.activeConnections}</div>
-          </div>
-        </div>
-
         <div className="text-xs text-gits-cyan/80 mb-2">SYSTEM LOG:</div>
         <div className="space-y-1 max-h-24 overflow-y-auto scan-lines">
           {[...systemLogs, ...logs]
             .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
             .slice(-6)
-            .map((log, index) => {
+            .map((log, index, array) => {
             const levelColors = {
               info: 'text-gits-cyan',
               success: 'text-gits-green',
@@ -372,10 +450,14 @@ export function NeuralVisualizer({
               user: '👤'
             };
 
+            // Fade older entries: newest = 1.0 opacity, oldest = 0.4 opacity
+            const fadeOpacity = 0.4 + (index / (array.length - 1 || 1)) * 0.6;
+
             return (
               <div
                 key={`${log.timestamp.getTime()}-${index}`}
                 className={cn('text-xs animate-fade-in', levelColors[log.level])}
+                style={{ opacity: fadeOpacity }}
               >
                 <span className="text-gits-green">[{log.timestamp.toLocaleTimeString()}]</span>{' '}
                 <span className="text-gits-amber">{categoryIcons[log.category]}</span>{' '}

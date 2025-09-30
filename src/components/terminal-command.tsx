@@ -23,10 +23,10 @@ interface TerminalCommandProps {
 }
 
 const WELCOME_SEQUENCE = [
-  "╔════════════════════════════════════════════════╗",
-  "║  Q NEURAL INTERFACE v7.0 - CODENAME: 007      ║",
-  "║  Copyright (c) 2045 Section 9 [CLASSIFIED]    ║",
-  "╚════════════════════════════════════════════════╝",
+  "==================================================",
+  " Q NEURAL INTERFACE v7.0 - CODENAME: 007",
+  " Copyright (c) 2045 Section 9 [CLASSIFIED]",
+  "==================================================",
   "",
   ">>> ESTABLISHING QUANTUM LINK TO Q...",
   ">>> Neural signature detected...",
