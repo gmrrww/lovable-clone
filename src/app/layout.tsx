@@ -58,10 +58,10 @@ export const metadata: Metadata = {
     siteName: 'q',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.JPEG',
         width: 1200,
         height: 630,
-        alt: 'q - AI App Generator',
+        alt: 'QNI 007 - Q Sentient AI',
       },
     ],
     locale: 'en_US',
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "QNI 007 | Q Sentient AI",
     description: "Q is a sentient AI from 2045 that transforms thoughts into code. Access the Quantum Neural Interface. Build anything. Root access to digital creation.",
-    images: ['/twitter-image.png'],
+    images: ['/og-image.JPEG'],
     creator: '@q',
   },
   robots: {
