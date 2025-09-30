@@ -162,6 +162,7 @@
 /* CRT/Terminal Effects */
 @keyframes scan-lines {
   0% { transform: translateY(-100%); }
+  20% { transform: translateY(100vh); }
   100% { transform: translateY(100vh); }
 }
 
@@ -173,7 +174,7 @@
   right: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--gits-cyan), transparent);
-  animation: scan-lines 3s linear infinite;
+  animation: scan-lines 15s linear infinite;
   z-index: 1000;
   pointer-events: none;
 }

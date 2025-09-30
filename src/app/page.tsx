@@ -319,7 +319,7 @@ function MainTerminalInterface() {
 				title: 'MAIN_TERMINAL',
 				type: 'command',
 				position: { x: 50, y: 50 },
-				size: { width: 700, height: 500 },
+				size: { width: 700, height: 600 },
 				isMinimized: false,
 				isMaximized: false
 			});
@@ -378,9 +378,6 @@ function MainTerminalInterface() {
 						</div>
 						<div className="px-2 py-1 bg-gits-dark border border-gits-amber text-gits-amber text-xs font-mono">
 							PROC: {activeProcesses}
-						</div>
-						<div className="px-2 py-1 bg-gits-dark border border-gits-purple text-gits-purple text-xs font-mono">
-							Q: ONLINE
 						</div>
 					</div>
 				</div>
