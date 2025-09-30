@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://q.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://www.q007.xyz'),
   alternates: {
     canonical: '/',
   },
@@ -100,6 +100,25 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gits-dark text-gits-cyan`}
       >
+        <noscript>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100vh',
+            background: '#0a0e27',
+            color: '#00ffff',
+            fontFamily: 'monospace',
+            textAlign: 'center',
+            padding: '20px'
+          }}>
+            <div>
+              <h1 style={{ marginBottom: '20px', fontSize: '24px' }}>⚠️ JavaScript Required</h1>
+              <p style={{ marginBottom: '10px' }}>QNI 007 requires JavaScript to function.</p>
+              <p>Please enable JavaScript in your browser to access Q.</p>
+            </div>
+          </div>
+        </noscript>
         {children}
         <Analytics />
       </body>
