@@ -16,6 +16,16 @@ export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
+// Bucket prompt length for easier analysis in PostHog
+export function getPromptLengthBucket(tokens: number): string {
+  if (tokens <= 100) return '0-100';
+  if (tokens <= 500) return '101-500';
+  if (tokens <= 1000) return '501-1000';
+  if (tokens <= 2000) return '1001-2000';
+  if (tokens <= 5000) return '2001-5000';
+  return '5000+';
+}
+
 // V0 pricing (estimated - adjust based on actual v0 pricing)
 // These are placeholder values - update with actual v0 pricing when available
 const V0_PRICING = {
@@ -45,6 +55,8 @@ export interface GenerationTrackingParams {
   distinctId: string;
   traceId: string;
   spanId: string;
+  spanName?: string;
+  parentId?: string;
   model: string;
   provider: string;
   inputTokens: number;
@@ -53,6 +65,9 @@ export interface GenerationTrackingParams {
   totalCostUsd: number;
   isError: boolean;
   errorMessage?: string;
+  httpStatus?: number;
+  baseUrl?: string;
+  requestUrl?: string;
   metadata?: Record<string, any>;
 }
 
@@ -65,16 +80,21 @@ export function trackGeneration(params: GenerationTrackingParams) {
     properties: {
       $ai_trace_id: params.traceId,
       $ai_span_id: params.spanId,
+      ...(params.spanName && { $ai_span_name: params.spanName }),
+      ...(params.parentId && { $ai_parent_id: params.parentId }),
       $ai_model: params.model,
       $ai_provider: params.provider,
       $ai_input_tokens: params.inputTokens,
       $ai_output_tokens: params.outputTokens,
-      $ai_latency: params.latencyMs,
+      $ai_latency: params.latencyMs / 1000, // Convert milliseconds to seconds per PostHog spec
       $ai_total_cost_usd: params.totalCostUsd,
       $ai_input_cost_usd: (params.inputTokens / 1000) * (V0_PRICING[params.model as keyof typeof V0_PRICING]?.inputCostPer1kTokens || 0.003),
       $ai_output_cost_usd: (params.outputTokens / 1000) * (V0_PRICING[params.model as keyof typeof V0_PRICING]?.outputCostPer1kTokens || 0.015),
       $ai_is_error: params.isError,
       ...(params.errorMessage && { $ai_error: params.errorMessage }),
+      ...(params.httpStatus && { $ai_http_status: params.httpStatus }),
+      ...(params.baseUrl && { $ai_base_url: params.baseUrl }),
+      ...(params.requestUrl && { $ai_request_url: params.requestUrl }),
       ...params.metadata,
     },
   });
@@ -87,6 +107,8 @@ export interface SpanTrackingParams {
   spanId: string;
   parentSpanId?: string;
   spanName: string;
+  inputState?: any;
+  outputState?: any;
   latencyMs: number;
   isError: boolean;
   errorMessage?: string;
@@ -104,7 +126,9 @@ export function trackSpan(params: SpanTrackingParams) {
       $ai_span_id: params.spanId,
       ...(params.parentSpanId && { $ai_parent_span_id: params.parentSpanId }),
       $ai_span_name: params.spanName,
-      $ai_latency: params.latencyMs,
+      ...(params.inputState !== undefined && { $ai_input_state: params.inputState }),
+      ...(params.outputState !== undefined && { $ai_output_state: params.outputState }),
+      $ai_latency: params.latencyMs / 1000, // Convert milliseconds to seconds per PostHog spec
       $ai_is_error: params.isError,
       ...(params.errorMessage && { $ai_error: params.errorMessage }),
       ...params.metadata,
@@ -116,6 +140,9 @@ export function trackSpan(params: SpanTrackingParams) {
 export interface TraceTrackingParams {
   distinctId: string;
   traceId: string;
+  spanName?: string;
+  inputState?: any;
+  outputState?: any;
   latencyMs: number;
   isError: boolean;
   errorMessage?: string;
@@ -130,7 +157,10 @@ export function trackTrace(params: TraceTrackingParams) {
     event: '$ai_trace',
     properties: {
       $ai_trace_id: params.traceId,
-      $ai_latency: params.latencyMs,
+      ...(params.spanName && { $ai_span_name: params.spanName }),
+      ...(params.inputState !== undefined && { $ai_input_state: params.inputState }),
+      ...(params.outputState !== undefined && { $ai_output_state: params.outputState }),
+      $ai_latency: params.latencyMs / 1000, // Convert milliseconds to seconds per PostHog spec
       $ai_is_error: params.isError,
       ...(params.errorMessage && { $ai_error: params.errorMessage }),
       ...params.metadata,

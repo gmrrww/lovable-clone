@@ -394,9 +394,6 @@ function MainTerminalInterface() {
 				</div>
 
 				<div className="flex items-center gap-3">
-					<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono hover:bg-gits-cyan hover:text-gits-dark transition-colors cursor-pointer">
-						CA: {process.env.NEXT_PUBLIC_CA_ADDRESS || 'ENCRYPTED'}
-					</div>
 					{currentChat && (
 						<div className="px-2 py-1 bg-gits-dark border border-gits-green text-gits-green text-xs font-mono">
 							LIVE: {currentChat.id.slice(0, 6).toUpperCase()}

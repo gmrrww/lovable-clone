@@ -11,6 +11,7 @@ import {
   getDistinctId,
   trackError,
   categorizeError,
+  getPromptLengthBucket,
 } from '@/lib/llm-tracking';
 
 // Configure the runtime for longer timeouts
@@ -66,8 +67,16 @@ export async function POST(request: NextRequest) {
   const requestStartTime = Date.now();
   const distinctId = getDistinctId(request);
 
+  // Extract request body (available in both success and error paths)
+  let message = '';
+  let chatId: string | undefined;
+  let sessionId: string | undefined;
+
   try {
-    const { message, chatId, sessionId } = await request.json();
+    const body = await request.json();
+    message = body.message;
+    chatId = body.chatId;
+    sessionId = body.sessionId;
 
     if (!message) {
       return NextResponse.json(
@@ -129,6 +138,12 @@ export async function POST(request: NextRequest) {
           locked: boolean;
         }>;
       };
+      messages?: Array<{
+        id: string;
+        content: string;
+        role: 'user' | 'assistant';
+        type: string;
+      }>;
     };
 
     // Extract demo URL and files from latest version
@@ -148,6 +163,16 @@ export async function POST(request: NextRequest) {
       traceId,
       spanId: apiCallSpanId,
       spanName: chatId ? 'v0.chats.sendMessage' : 'v0.chats.create',
+      inputState: {
+        message,
+        chatId: chatId || null,
+        modelId: 'v0-1.5-lg',
+      },
+      outputState: {
+        chatId: chatResponse.id,
+        demoUrl,
+        filesCount: files.length,
+      },
       latencyMs: apiCallLatency,
       isError: false,
       metadata: {
@@ -165,6 +190,7 @@ export async function POST(request: NextRequest) {
       distinctId,
       traceId,
       spanId: apiCallSpanId,
+      spanName: chatId ? 'v0_send_message' : 'v0_create_chat',
       model: 'v0-1.5-lg',
       provider: 'v0',
       inputTokens,
@@ -172,9 +198,48 @@ export async function POST(request: NextRequest) {
       latencyMs: apiCallLatency,
       totalCostUsd: totalCost,
       isError: false,
+      httpStatus: 200,
+      baseUrl: 'https://api.v0.dev',
       metadata: {
+        // PostHog LLM Analytics standard properties
+        // Include full conversation history for continued chats
+        $ai_input: chatResponse.messages
+          ? chatResponse.messages
+              .filter((m) => m.role === 'user' || m.role === 'assistant')
+              .map((m) => ({
+                role: m.role,
+                content: m.content,
+              }))
+          : [
+              {
+                role: 'user',
+                content: message,
+              },
+            ],
+        $ai_output_choices: [
+          {
+            message: {
+              role: 'assistant',
+              content: outputContent,
+              files: files.map((f) => ({
+                name: f.name,
+                content: f.content,
+              })),
+            },
+            finish_reason: 'stop',
+          },
+        ],
+        // Additional metadata
         chat_id: chatResponse.id,
+
+        // Standard PostHog LLM property names for cost analysis
+        prompt_length: inputTokens,                        // Token count (correlates with cost)
+        prompt_length_chars: message.length,               // Character count (for reference)
+        prompt_length_bucket: getPromptLengthBucket(inputTokens), // Bucketed for easier analysis
+
+        // Legacy property (kept for backwards compatibility)
         message_length: message.length,
+
         files_generated: files.length,
         has_demo_url: !!demoUrl,
         is_continuation: !!chatId,
@@ -187,6 +252,17 @@ export async function POST(request: NextRequest) {
     trackTrace({
       distinctId,
       traceId,
+      spanName: chatId ? 'chat_continuation' : 'chat_creation',
+      inputState: {
+        message,
+        chatId: chatId || null,
+      },
+      outputState: {
+        chatId: chatResponse.id,
+        demoUrl,
+        filesCount: files.length,
+        success: true,
+      },
       latencyMs: totalLatency,
       isError: false,
       metadata: {
@@ -263,6 +339,16 @@ export async function POST(request: NextRequest) {
     trackTrace({
       distinctId,
       traceId,
+      spanName: 'chat_error',
+      inputState: {
+        message: message || 'unknown',
+        chatId: chatId || null,
+      },
+      outputState: {
+        error: errorMessage,
+        statusCode,
+        fallbackAvailable,
+      },
       latencyMs: totalLatency,
       isError: true,
       errorMessage,
