@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import {
   Collapsible,
@@ -137,6 +138,7 @@ export const WebPreviewUrl = ({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       const target = event.target as HTMLInputElement;
+      posthog.capture('web_preview_url_submitted', { url: target.value });
       setUrl(target.value);
     }
     onKeyDown?.(event);
@@ -196,10 +198,15 @@ export const WebPreviewConsole = ({
 }: WebPreviewConsoleProps) => {
   const { consoleOpen, setConsoleOpen } = useWebPreview();
 
+  const handleOpenChange = (open: boolean) => {
+    setConsoleOpen(open);
+    posthog.capture('web_preview_console_toggled', { open });
+  };
+
   return (
     <Collapsible
       className={cn('border-t bg-muted/50 font-mono text-sm', className)}
-      onOpenChange={setConsoleOpen}
+      onOpenChange={handleOpenChange}
       open={consoleOpen}
       {...props}
     >

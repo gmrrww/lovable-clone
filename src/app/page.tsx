@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import posthog from 'posthog-js';
+import { getSessionId } from '@/lib/posthog-client';
 import { TerminalCommand } from '@/components/terminal-command';
 import { CyberpunkBackground } from '@/components/matrix-background';
 import { WindowManagerProvider, useWindowManager } from '@/components/window-manager';
@@ -76,6 +78,10 @@ function MainTerminalInterface() {
 			const description = args.join(' ');
 			if (!description) return;
 
+			posthog.capture('app-build-submitted', {
+				description_length: description.length,
+			});
+
 			addLog('info', 'user', `Build command initiated: "${description}"`);
 			setIsLoading(true);
 			setActiveProcesses(prev => prev + 1);
@@ -107,6 +113,7 @@ function MainTerminalInterface() {
 					body: JSON.stringify({
 						message: description,
 						chatId: currentChat?.id,
+						sessionId: getSessionId(), // Link to session replay
 					}),
 					signal: controller.signal,
 				});
@@ -227,6 +234,10 @@ function MainTerminalInterface() {
 		} else if (cmd === 'spawn') {
 			const windowType = args[0] as 'process' | 'neural' | 'code' | 'preview';
 			if (!windowType) return;
+
+			posthog.capture('window-spawned-manually', {
+				window_type: windowType,
+			});
 
 			addLog('info', 'user', `Spawn command: creating ${windowType} window`);
 

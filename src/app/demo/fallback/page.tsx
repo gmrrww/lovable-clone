@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
 
@@ -167,6 +168,7 @@ function DemoFallbackContent() {
             <div className="flex gap-4 mt-6">
               <button
                 onClick={() => {
+                  posthog.capture('demo_fallback_close_preview_clicked', { description });
                   // Try multiple methods to close the window/iframe
                   if (window.parent && window.parent !== window) {
                     // If in iframe, message parent to close
@@ -189,7 +191,10 @@ function DemoFallbackContent() {
                 Close Preview
               </button>
               <button
-                onClick={() => window.open('mailto:credit-request@q007.com?subject=Service Credits Request', '_blank')}
+                onClick={() => {
+                  posthog.capture('demo_fallback_request_credits_clicked', { description });
+                  window.open('mailto:credit-request@q007.com?subject=Service Credits Request', '_blank')
+                }}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded transition-colors"
               >
                 Request Credits

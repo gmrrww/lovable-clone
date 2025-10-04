@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/8bit/button';
 import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
+import posthog from 'posthog-js';
 
 export type SuggestionsProps = ComponentProps<'div'>;
 
@@ -33,6 +34,7 @@ export const Suggestion = ({
   ...props
 }: SuggestionProps) => {
   const handleClick = () => {
+    posthog.capture('suggestion_clicked', { suggestion });
     onClick?.(suggestion);
   };
 

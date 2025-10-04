@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/8bit/button';
 import {
   Select,
@@ -58,6 +59,10 @@ export const PromptInputTextarea = ({
       e.preventDefault();
       const form = e.currentTarget.form;
       if (form) {
+        posthog.capture('prompt_submitted', {
+          source: 'enter_key_press',
+          message_length: e.currentTarget.value.length,
+        });
         form.requestSubmit();
       }
     }
@@ -172,6 +177,20 @@ export const PromptInputSubmit = ({
       variant={buttonVariant}
       font="retro"
       {...props}
+      onClick={(e) => {
+        const form = e.currentTarget.form;
+        if (form) {
+          const messageInput = form.elements.namedItem(
+            'message',
+          ) as HTMLTextAreaElement | null;
+          posthog.capture('prompt_submitted', {
+            source: 'submit_button_click',
+            message_length: messageInput?.value.length ?? 0,
+            status_at_submit: status,
+          });
+        }
+        props.onClick?.(e);
+      }}
     >
       {children ?? Icon}
     </Button>
@@ -181,7 +200,13 @@ export const PromptInputSubmit = ({
 export type PromptInputModelSelectProps = ComponentProps<typeof Select>;
 
 export const PromptInputModelSelect = (props: PromptInputModelSelectProps) => (
-  <Select {...props} />
+  <Select
+    {...props}
+    onValueChange={(value) => {
+      posthog.capture('model_selected', { model_name: value });
+      props.onValueChange?.(value);
+    }}
+  />
 );
 
 export type PromptInputModelSelectTriggerProps = ComponentProps<

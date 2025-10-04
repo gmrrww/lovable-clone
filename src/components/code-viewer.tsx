@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/8bit/resizable';
+import posthog from 'posthog-js';
 
 interface CodeFile {
   name: string;
@@ -144,6 +145,10 @@ export function CodeViewer({
 
   const handleCloseFile = (path: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    posthog.capture('code_viewer_file_closed', {
+      file_name: path,
+      open_file_count: openFiles.length - 1
+    });
     const newOpenFiles = openFiles.filter(f => f !== path);
     setOpenFiles(newOpenFiles);
 
@@ -260,7 +265,10 @@ export function CodeViewer({
                       ? 'border-gits-cyan text-gits-cyan bg-gits-cyan/10'
                       : 'border-gits-cyan/40 text-gits-cyan/60 hover:border-gits-cyan/70'
                   )}
-                  onClick={() => setViewMode(modeOption)}
+                  onClick={() => {
+                    setViewMode(modeOption);
+                    posthog.capture('code_viewer_mode_changed', { mode: modeOption });
+                  }}
                 >
                   {modeOption.toUpperCase()}
                 </button>

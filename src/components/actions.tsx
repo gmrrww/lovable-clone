@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -42,6 +43,13 @@ export const Action = ({
       type="button"
       variant={variant}
       {...props}
+      onClick={(e) => {
+        posthog.capture('action-clicked', {
+          tooltip,
+          label,
+        });
+        props.onClick?.(e);
+      }}
     >
       {children}
       <span className="sr-only">{label || tooltip}</span>

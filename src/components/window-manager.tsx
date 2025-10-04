@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
+import posthog from 'posthog-js';
 
 export interface WindowConfig {
   id: string;
@@ -67,6 +68,12 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
       zIndex: getNextZIndex(),
     };
 
+    posthog.capture('window_created', {
+      window_id: id,
+      window_type: config.type,
+      window_title: config.title,
+    });
+
     setWindows(prev => [...prev, newWindow]);
     setFocusedWindowId(id);
     return id;
@@ -123,6 +130,10 @@ export function WindowManagerProvider({ children }: WindowManagerProviderProps) 
   }, []);
 
   const splitWindow = useCallback((id: string, direction: 'horizontal' | 'vertical') => {
+    posthog.capture('window_split', {
+      window_id: id,
+      split_direction: direction,
+    });
     setWindows(prev =>
       prev.map(w =>
         w.id === id

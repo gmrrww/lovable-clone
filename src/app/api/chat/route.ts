@@ -1,5 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { v0 } from 'v0-sdk';
+import {
+  generateTraceId,
+  generateSpanId,
+  estimateTokens,
+  calculateV0Cost,
+  trackGeneration,
+  trackSpan,
+  trackTrace,
+  getDistinctId,
+  trackError,
+  categorizeError,
+} from '@/lib/llm-tracking';
 
 // Configure the runtime for longer timeouts
 export const runtime = 'nodejs';
@@ -49,8 +61,13 @@ const withRetry = async <T>(
 };
 
 export async function POST(request: NextRequest) {
+  // Generate trace and span IDs for tracking
+  const traceId = generateTraceId();
+  const requestStartTime = Date.now();
+  const distinctId = getDistinctId(request);
+
   try {
-    const { message, chatId } = await request.json();
+    const { message, chatId, sessionId } = await request.json();
 
     if (!message) {
       return NextResponse.json(
@@ -59,11 +76,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Estimate input tokens
+    const inputTokens = estimateTokens(message);
+    let retryCount = 0;
+    let timeoutOccurred = false;
     let chat;
+
+    // Create span for the V0 API call
+    const apiCallSpanId = generateSpanId();
+    const apiCallStartTime = Date.now();
 
     if (chatId) {
       // Continue existing chat with timeout and retry
-      chat = await withRetry(() => 
+      chat = await withRetry(() =>
         withTimeout(
           v0.chats.sendMessage({
             chatId: chatId,
@@ -74,7 +99,7 @@ export async function POST(request: NextRequest) {
       );
     } else {
       // Create new chat with enhanced configuration, timeout and retry
-      chat = await withRetry(() => 
+      chat = await withRetry(() =>
         withTimeout(
           v0.chats.create({
             message,
@@ -89,6 +114,8 @@ export async function POST(request: NextRequest) {
         )
       );
     }
+
+    const apiCallLatency = Date.now() - apiCallStartTime;
 
     // Type assertion for v0 SDK response with proper typing
     const chatResponse = chat as {
@@ -107,6 +134,68 @@ export async function POST(request: NextRequest) {
     // Extract demo URL and files from latest version
     const demoUrl = chatResponse.latestVersion?.demoUrl || chatResponse.demo || '';
     const files = chatResponse.latestVersion?.files || [];
+
+    // Estimate output tokens based on response
+    const outputContent = files.map(f => f.content).join('\n');
+    const outputTokens = estimateTokens(outputContent);
+
+    // Calculate cost
+    const totalCost = calculateV0Cost(inputTokens, outputTokens, 'v0-1.5-lg');
+
+    // Track the API call span
+    trackSpan({
+      distinctId,
+      traceId,
+      spanId: apiCallSpanId,
+      spanName: chatId ? 'v0.chats.sendMessage' : 'v0.chats.create',
+      latencyMs: apiCallLatency,
+      isError: false,
+      metadata: {
+        chat_id: chatResponse.id,
+        has_demo: !!demoUrl,
+        files_count: files.length,
+        retry_count: retryCount,
+        timeout_occurred: timeoutOccurred,
+        ...(sessionId && { $session_id: sessionId }),
+      },
+    });
+
+    // Track the generation event
+    trackGeneration({
+      distinctId,
+      traceId,
+      spanId: apiCallSpanId,
+      model: 'v0-1.5-lg',
+      provider: 'v0',
+      inputTokens,
+      outputTokens,
+      latencyMs: apiCallLatency,
+      totalCostUsd: totalCost,
+      isError: false,
+      metadata: {
+        chat_id: chatResponse.id,
+        message_length: message.length,
+        files_generated: files.length,
+        has_demo_url: !!demoUrl,
+        is_continuation: !!chatId,
+        ...(sessionId && { $session_id: sessionId }),
+      },
+    });
+
+    // Track the overall trace
+    const totalLatency = Date.now() - requestStartTime;
+    trackTrace({
+      distinctId,
+      traceId,
+      latencyMs: totalLatency,
+      isError: false,
+      metadata: {
+        chat_id: chatResponse.id,
+        operation: chatId ? 'send_message' : 'create_chat',
+        total_cost_usd: totalCost,
+        ...(sessionId && { $session_id: sessionId }),
+      },
+    });
 
     return NextResponse.json({
       id: chatResponse.id,
@@ -147,6 +236,43 @@ export async function POST(request: NextRequest) {
         fallbackAvailable = true;
       }
     }
+
+    const totalLatency = Date.now() - requestStartTime;
+    const errorType = error instanceof Error ? categorizeError(error, statusCode) : 'unknown';
+
+    // Enhanced error tracking with rich context
+    if (error instanceof Error) {
+      trackError({
+        distinctId,
+        traceId,
+        errorType,
+        errorMessage: error.message,
+        statusCode,
+        stack: error.stack,
+        userMessage: errorMessage,
+        context: {
+          latencyMs: totalLatency,
+          fallbackUsed: fallbackAvailable,
+          errorClass: error.constructor.name,
+          ...(sessionId && { $session_id: sessionId }),
+        },
+      });
+    }
+
+    // Track error trace
+    trackTrace({
+      distinctId,
+      traceId,
+      latencyMs: totalLatency,
+      isError: true,
+      errorMessage,
+      metadata: {
+        error_type: errorType,
+        status_code: statusCode,
+        fallback_available: fallbackAvailable,
+        ...(sessionId && { $session_id: sessionId }),
+      },
+    });
 
     // For critical errors (billing, API key), provide a fallback response
     if (fallbackAvailable && (statusCode === 402 || statusCode === 401)) {

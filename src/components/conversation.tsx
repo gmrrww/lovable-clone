@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ArrowDownIcon } from 'lucide-react';
@@ -39,6 +40,7 @@ export const ConversationScrollButton = ({
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
   const handleScrollToBottom = useCallback(() => {
+    posthog.capture('conversation_scrolled_to_bottom');
     scrollToBottom();
   }, [scrollToBottom]);
 

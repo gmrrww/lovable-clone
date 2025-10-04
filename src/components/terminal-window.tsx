@@ -1,5 +1,6 @@
 'use client';
 
+import posthog from 'posthog-js';
 import { useRef, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useWindowManager, WindowConfig } from './window-manager';
 import { cn } from '@/lib/utils';
@@ -123,6 +124,11 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
   };
 
   const handleDoubleClick = () => {
+    posthog.capture('window_maximized_by_double_click', {
+      window_id: window.id,
+      window_title: window.title,
+      is_maximized: !window.isMaximized
+    });
     maximizeWindow(window.id);
   };
 
@@ -200,6 +206,11 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
             className="w-4 h-4 rounded-full bg-gits-amber hover:bg-gits-amber/80 transition-colors flex items-center justify-center"
             onClick={(e) => {
               e.stopPropagation();
+              posthog.capture('window_control_clicked', {
+                window_id: window.id,
+                window_title: window.title,
+                action: 'minimize'
+              });
               minimizeWindow(window.id);
             }}
           >
@@ -209,6 +220,11 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
             className="w-4 h-4 rounded-full bg-gits-green hover:bg-gits-green/80 transition-colors flex items-center justify-center"
             onClick={(e) => {
               e.stopPropagation();
+              posthog.capture('window_control_clicked', {
+                window_id: window.id,
+                window_title: window.title,
+                action: 'maximize'
+              });
               maximizeWindow(window.id);
             }}
           >
@@ -221,6 +237,11 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
             className="w-4 h-4 rounded-full bg-gits-red hover:bg-gits-red/80 transition-colors flex items-center justify-center"
             onClick={(e) => {
               e.stopPropagation();
+              posthog.capture('window_control_clicked', {
+                window_id: window.id,
+                window_title: window.title,
+                action: 'close'
+              });
               closeWindow(window.id);
             }}
           >
