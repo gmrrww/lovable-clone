@@ -35,32 +35,10 @@ export function NeuralVisualizer({
   className,
   logs = []
 }: NeuralVisualizerProps) {
-  const [nodes, setNodes] = useState<NeuralNode[]>([]);
   const [connections, setConnections] = useState<NeuralConnection[]>([]);
   const [animationFrame, setAnimationFrame] = useState(0);
-  const [systemLogs, setSystemLogs] = useState<LogEntry[]>([]);
-  const [systemStats, setSystemStats] = useState({
-    uptime: 0,
-    memoryUsage: 0,
-    cpuUsage: 0,
-    activeConnections: 0
-  });
+  const [systemLogs] = useState<LogEntry[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const startTime = useRef(Date.now());
-
-  // Mock system monitoring
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSystemStats(() => ({
-        uptime: Math.floor((Date.now() - startTime.current) / 1000),
-        memoryUsage: 8 + Math.random() * 12, // Mock memory usage 8-20%
-        cpuUsage: 2 + Math.random() * 8, // Mock CPU usage 2-10%
-        activeConnections: connections.filter(c => c.active).length
-      }));
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [connections]);
 
   useEffect(() => {
     // Initialize visualization network structure
@@ -85,9 +63,6 @@ export function NeuralVisualizer({
       { id: 'o2', x: 35, y: 7, activation: 0, type: 'output', label: 'STYLE' },
       { id: 'o3', x: 35, y: 10, activation: 0, type: 'output', label: 'LOGIC' },
     ];
-
-    const allNodes = [...inputNodes, ...hiddenNodes, ...outputNodes];
-    setNodes(allNodes);
 
     // Create connections
     const newConnections: NeuralConnection[] = [];
@@ -136,25 +111,6 @@ export function NeuralVisualizer({
 
     const interval = setInterval(() => {
       setAnimationFrame(prev => prev + 1);
-
-      // Update node activations based on mode
-      setNodes(prev => prev.map(node => {
-        let activation = 0;
-
-        switch (mode) {
-          case 'thinking':
-            activation = Math.sin(animationFrame * 0.1 + node.x * 0.1) * 0.5 + 0.5;
-            break;
-          case 'processing':
-            activation = Math.sin(animationFrame * 0.2 + node.y * 0.1) * 0.8 + 0.2;
-            break;
-          case 'complete':
-            activation = node.type === 'output' ? 1 : Math.random() * 0.3;
-            break;
-        }
-
-        return { ...node, activation };
-      }));
 
       // Update connection activity
       setConnections(prev => prev.map(conn => ({

@@ -34,7 +34,7 @@ export function getSessionReplayUrl(): string | null {
  */
 export function captureWithSession(
   eventName: string,
-  properties?: Record<string, any>
+  properties?: Record<string, unknown>
 ) {
   posthog.capture(eventName, {
     $session_id: getSessionId(),

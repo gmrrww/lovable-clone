@@ -68,7 +68,7 @@ export interface GenerationTrackingParams {
   httpStatus?: number;
   baseUrl?: string;
   requestUrl?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export function trackGeneration(params: GenerationTrackingParams) {
@@ -107,12 +107,12 @@ export interface SpanTrackingParams {
   spanId: string;
   parentSpanId?: string;
   spanName: string;
-  inputState?: any;
-  outputState?: any;
+  inputState?: Record<string, unknown>;
+  outputState?: Record<string, unknown>;
   latencyMs: number;
   isError: boolean;
   errorMessage?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export function trackSpan(params: SpanTrackingParams) {
@@ -141,12 +141,12 @@ export interface TraceTrackingParams {
   distinctId: string;
   traceId: string;
   spanName?: string;
-  inputState?: any;
-  outputState?: any;
+  inputState?: Record<string, unknown>;
+  outputState?: Record<string, unknown>;
   latencyMs: number;
   isError: boolean;
   errorMessage?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export function trackTrace(params: TraceTrackingParams) {
@@ -215,7 +215,7 @@ export interface UserIdentifyParams {
   name?: string;
   plan?: string;
   signupDate?: string;
-  customProperties?: Record<string, any>;
+  customProperties?: Record<string, unknown>;
 }
 
 export function identifyUser(params: UserIdentifyParams) {
@@ -236,7 +236,7 @@ export function identifyUser(params: UserIdentifyParams) {
 // Helper to set person properties (for enrichment)
 export function setPersonProperties(
   distinctId: string,
-  properties: Record<string, any>
+  properties: Record<string, unknown>
 ) {
   const posthog = getPostHogClient();
 
@@ -264,7 +264,7 @@ export interface ErrorTrackingParams {
     retryAttempt?: number;
     latencyMs?: number;
     fallbackUsed?: boolean;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 

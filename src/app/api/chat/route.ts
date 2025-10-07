@@ -87,8 +87,8 @@ export async function POST(request: NextRequest) {
 
     // Estimate input tokens
     const inputTokens = estimateTokens(message);
-    let retryCount = 0;
-    let timeoutOccurred = false;
+    const retryCount = 0;
+    const timeoutOccurred = false;
     let chat;
 
     // Create span for the V0 API call
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       chat = await withRetry(() =>
         withTimeout(
           v0.chats.sendMessage({
-            chatId: chatId,
+            chatId: chatId as string,
             message,
           }),
           280000 // 4 minutes 40 seconds timeout
