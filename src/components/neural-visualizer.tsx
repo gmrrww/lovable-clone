@@ -63,7 +63,7 @@ export function NeuralVisualizer({
   }, [connections]);
 
   useEffect(() => {
-    // Initialize neural network structure
+    // Initialize visualization network structure
     const inputNodes: NeuralNode[] = [
       { id: 'i1', x: 5, y: 3, activation: 0, type: 'input', label: 'PROMPT' },
       { id: 'i2', x: 5, y: 7, activation: 0, type: 'input', label: 'CONTEXT' },
@@ -327,9 +327,6 @@ export function NeuralVisualizer({
       <div className="border-b border-gits-cyan/30 p-3 bg-gits-dark-secondary">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="px-2 py-1 bg-gits-dark border border-gits-purple text-gits-purple text-xs">
-              NEURAL VISUALIZER
-            </div>
             <div className={cn(
               'px-2 py-1 border text-xs',
               mode === 'thinking' && 'border-gits-amber text-gits-amber',
@@ -346,7 +343,7 @@ export function NeuralVisualizer({
         </div>
       </div>
 
-      {/* Neural Network Visualization */}
+      {/* System Visualization */}
       <div ref={containerRef} className="relative p-4 h-40 overflow-hidden">
         {/* Radar sweep */}
         {isActive && (
