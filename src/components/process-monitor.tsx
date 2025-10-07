@@ -159,7 +159,7 @@ export function ProcessMonitor({ processId, className }: ProcessMonitorProps) {
             {currentProcess.status !== 'completed' && currentProcess.status !== 'failed' && (
               <ProgressBar
                 value={currentProcess.progress}
-                label="NEURAL SYNTHESIS"
+                label="BUILD PROCESS"
                 className="w-full"
               />
             )}
@@ -204,7 +204,7 @@ export function ProcessMonitor({ processId, className }: ProcessMonitorProps) {
           ) : (
             <div className="text-center text-gits-cyan/60 py-8">
               <div className="mb-2">PROCESS MONITOR READY</div>
-              <div className="text-xs">Waiting for neural interface commands...</div>
+              <div className="text-xs">Waiting for build commands...</div>
             </div>
           )}
         </div>

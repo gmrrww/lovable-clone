@@ -188,7 +188,7 @@ export function TerminalWindow({ window, children, renderPane }: TerminalWindowP
             'w-2 h-2 rounded-full',
             window.type === 'command' && 'bg-gits-green',
             window.type === 'process' && 'bg-gits-amber',
-            window.type === 'neural' && 'bg-gits-purple',
+            window.type === 'monitor' && 'bg-gits-purple',
             window.type === 'code' && 'bg-gits-cyan',
             window.type === 'preview' && 'bg-gits-orange'
           )} />

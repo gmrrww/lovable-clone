@@ -139,11 +139,11 @@ export function useKeyboardShortcuts() {
           break;
 
         case 'v':
-          // Alt+V: Spawn neural visualizer
+          // Alt+V: Spawn system monitor
           event.preventDefault();
           createWindow({
-            title: `NEURAL_${Date.now().toString().slice(-4)}`,
-            type: 'neural',
+            title: `MONITOR_${Date.now().toString().slice(-4)}`,
+            type: 'monitor',
             position: { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 },
             size: { width: 450, height: 350 },
             isMinimized: false,
@@ -231,7 +231,7 @@ export function useKeyboardShortcuts() {
     'Ctrl + 1-9': 'Focus window by number',
     'Alt + P': 'Spawn process monitor',
     'Alt + C': 'Spawn code viewer',
-    'Alt + V': 'Spawn neural visualizer',
+    'Alt + V': 'Spawn system monitor',
     'Alt + R': 'Spawn preview window',
     'F11': 'Toggle fullscreen',
     'Alt + F4': 'Close focused window',

@@ -6,7 +6,7 @@ import posthog from 'posthog-js';
 export interface WindowConfig {
   id: string;
   title: string;
-  type: 'command' | 'process' | 'neural' | 'code' | 'preview';
+  type: 'command' | 'process' | 'monitor' | 'code' | 'preview';
   position: { x: number; y: number };
   size: { width: number; height: number };
   zIndex: number;
@@ -14,7 +14,7 @@ export interface WindowConfig {
   isMaximized: boolean;
   data?: Record<string, unknown>;
   splitLayout?: 'none' | 'horizontal' | 'vertical';
-  splitPanes?: Array<{ type: 'command' | 'process' | 'neural' | 'code' | 'preview'; data?: Record<string, unknown> }>;
+  splitPanes?: Array<{ type: 'command' | 'process' | 'monitor' | 'code' | 'preview'; data?: Record<string, unknown> }>;
   focusedPaneIndex?: number;
 }
 

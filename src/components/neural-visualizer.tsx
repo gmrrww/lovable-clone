@@ -48,17 +48,6 @@ export function NeuralVisualizer({
   const containerRef = useRef<HTMLDivElement>(null);
   const startTime = useRef(Date.now());
 
-  // Generate system logs
-  const addSystemLog = (level: LogEntry['level'], category: LogEntry['category'], message: string) => {
-    const newLog: LogEntry = {
-      timestamp: new Date(),
-      level,
-      category,
-      message
-    };
-    setSystemLogs(prev => [...prev.slice(-49), newLog]); // Keep last 50 logs
-  };
-
   // Mock system monitoring
   useEffect(() => {
     const interval = setInterval(() => {
@@ -68,21 +57,6 @@ export function NeuralVisualizer({
         cpuUsage: 2 + Math.random() * 8, // Mock CPU usage 2-10%
         activeConnections: connections.filter(c => c.active).length
       }));
-
-      // Generate periodic system logs
-      if (Math.random() > 0.7) {
-        const logMessages = [
-          'System health check completed',
-          'Memory garbage collection triggered',
-          'Network latency: ' + (Math.random() * 100).toFixed(0) + 'ms',
-          'Cache optimization in progress',
-          'Security scan completed - no threats detected',
-          'Database connection pool refreshed',
-          'API rate limiting status: normal',
-          'WebSocket connections stable'
-        ];
-        addSystemLog('info', 'system', logMessages[Math.floor(Math.random() * logMessages.length)]);
-      }
     }, 2000);
 
     return () => clearInterval(interval);
@@ -187,15 +161,6 @@ export function NeuralVisualizer({
         ...conn,
         active: Math.random() > (mode === 'processing' ? 0.3 : 0.7)
       })));
-
-      // Add system logs based on mode
-      if (mode === 'thinking' && Math.random() > 0.8) {
-        addSystemLog('info', 'build', 'Processing user input...');
-      } else if (mode === 'processing' && Math.random() > 0.7) {
-        addSystemLog('info', 'build', 'Generating application components...');
-      } else if (mode === 'complete' && Math.random() > 0.9) {
-        addSystemLog('success', 'build', 'Application build completed successfully');
-      }
     }, 150);
 
     return () => clearInterval(interval);

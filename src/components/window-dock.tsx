@@ -31,7 +31,7 @@ export function WindowDock({ windows, className }: WindowDockProps) {
         return 'bg-gits-green';
       case 'process':
         return 'bg-gits-amber';
-      case 'neural':
+      case 'monitor':
         return 'bg-gits-purple';
       case 'code':
         return 'bg-gits-cyan';
@@ -45,15 +45,15 @@ export function WindowDock({ windows, className }: WindowDockProps) {
   const getIconSymbol = (type: WindowConfig['type']) => {
     switch (type) {
       case 'command':
-        return '$';
+        return '❯';
       case 'process':
-        return '⚙';
-      case 'neural':
-        return '◈';
+        return '⚡';
+      case 'monitor':
+        return '◉';
       case 'code':
-        return '{ }';
+        return '</>';
       case 'preview':
-        return '□';
+        return '◻';
       default:
         return '•';
     }

@@ -7,8 +7,8 @@ export default function Loading() {
           <div className="absolute inset-0 border-4 border-gits-cyan border-t-transparent rounded-full animate-spin"></div>
         </div>
         <div className="text-gits-cyan font-mono">
-          <div className="text-lg font-bold neon-text">QNI 007</div>
-          <div className="text-sm text-gits-cyan/60 mt-2">Initializing quantum neural interface...</div>
+          <div className="text-lg font-bold neon-text">Terminal v7.0</div>
+          <div className="text-sm text-gits-cyan/60 mt-2">Initializing system...</div>
         </div>
       </div>
     </div>

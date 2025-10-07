@@ -81,6 +81,7 @@ function MainTerminalInterface() {
 			posthog.capture('app-build-submitted', {
 				description_length: description.length,
 			});
+			addLog('info', 'api', 'Analytics: app-build-submitted event tracked');
 
 			addLog('info', 'user', `Build command initiated: "${description}"`);
 			setIsLoading(true);
@@ -105,6 +106,11 @@ function MainTerminalInterface() {
 				const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
 
 				addLog('info', 'api', 'Sending request to build API...');
+				const sessionId = getSessionId();
+				if (sessionId) {
+					addLog('info', 'api', `Analytics: Session replay linked (${sessionId.slice(0, 8)}...)`);
+				}
+				addLog('info', 'api', 'Analytics: LLM usage will be tracked via PostHog');
 				const response = await fetch('/api/chat', {
 					method: 'POST',
 					headers: {
@@ -113,13 +119,14 @@ function MainTerminalInterface() {
 					body: JSON.stringify({
 						message: description,
 						chatId: currentChat?.id,
-						sessionId: getSessionId(), // Link to session replay
+						sessionId: sessionId, // Link to session replay
 					}),
 					signal: controller.signal,
 				});
 
 				clearTimeout(timeoutId);
 				addLog('success', 'api', `API response received: ${response.status}`);
+				addLog('info', 'api', 'Analytics: LLM metrics captured');
 
 				if (!response.ok) {
 					const errorData = await response.json();
@@ -140,6 +147,7 @@ function MainTerminalInterface() {
 				// Handle demo mode
 				if (chat.isDemoMode) {
 					addLog('warning', 'build', 'Entering demo mode - API credits exhausted');
+					addLog('info', 'api', 'Analytics: Demo fallback triggered');
 					setLoadingProgress(100);
 					setNeuralMode('demo');
 
@@ -169,6 +177,7 @@ function MainTerminalInterface() {
 				}
 
 				addLog('success', 'build', 'Application generated successfully');
+				addLog('info', 'api', 'Analytics: Application generation completed');
 				setCurrentChat(chat);
 				setTotalAppsGenerated(prev => prev + 1);
 				setLoadingProgress(100);
@@ -232,25 +241,26 @@ function MainTerminalInterface() {
 				setActiveProcesses(prev => Math.max(0, prev - 1));
 			}
 		} else if (cmd === 'spawn') {
-			const windowType = args[0] as 'process' | 'neural' | 'code' | 'preview';
+			const windowType = args[0] as 'process' | 'monitor' | 'code' | 'preview';
 			if (!windowType) return;
 
 			posthog.capture('window-spawned-manually', {
 				window_type: windowType,
 			});
+			addLog('info', 'api', `Analytics: window-spawned-manually (${windowType})`);
 
 			addLog('info', 'user', `Spawn command: creating ${windowType} window`);
 
 			const positions = {
 				process: { x: 100, y: 100 },
-				neural: { x: 300, y: 150 },
+				monitor: { x: 300, y: 150 },
 				code: { x: 500, y: 200 },
 				preview: { x: 200, y: 250 }
 			};
 
 			const sizes = {
 				process: { width: 500, height: 400 },
-				neural: { width: 450, height: 350 },
+				monitor: { width: 450, height: 350 },
 				code: { width: 900, height: 700 },
 				preview: { width: 850, height: 650 }
 			};
@@ -325,7 +335,8 @@ function MainTerminalInterface() {
 	// Initialize with main command terminal
 	useEffect(() => {
 		if (!initialized) {
-			addLog('info', 'system', 'Neural interface initialized');
+			addLog('info', 'system', 'System initialized');
+			addLog('info', 'api', 'Analytics: PostHog tracking active');
 			createWindow({
 				title: 'MAIN_TERMINAL',
 				type: 'command',
@@ -335,12 +346,12 @@ function MainTerminalInterface() {
 				isMaximized: false
 			});
 
-			// Auto-spawn neural visualizer
+			// Auto-spawn system monitor
 			setTimeout(() => {
-				addLog('info', 'window', 'Q Consciousness window spawned');
+				addLog('info', 'window', 'System monitor spawned');
 				createWindow({
-					title: 'Q_CONSCIOUSNESS',
-					type: 'neural',
+					title: 'SYS_MONITOR',
+					type: 'monitor',
 					position: { x: 800, y: 50 },
 					size: { width: 450, height: 400 },
 					isMinimized: false,
@@ -381,7 +392,7 @@ function MainTerminalInterface() {
 			<div className="absolute top-0 left-0 right-0 h-10 bg-gits-dark-secondary border-b border-gits-cyan/30 flex items-center justify-between px-4 z-50">
 				<div className="flex items-center gap-4">
 					<h1 className="text-sm font-bold text-gits-cyan neon-text tracking-wider">
-						QNI 007
+						TERMINAL v7.0
 					</h1>
 					<div className="flex items-center gap-3">
 						<div className="px-2 py-1 bg-gits-dark border border-gits-cyan text-gits-cyan text-xs font-mono">
@@ -431,7 +442,7 @@ function MainTerminalInterface() {
 							if (paneType === 'process') {
 								return <ProcessMonitor key={`${window.id}-pane-${paneIndex}`} className="h-full" />;
 							}
-							if (paneType === 'neural') {
+							if (paneType === 'monitor') {
 								return (
 									<NeuralVisualizer
 										key={`${window.id}-pane-${paneIndex}`}
@@ -460,7 +471,7 @@ function MainTerminalInterface() {
 						{window.type === 'process' && (
 							<ProcessMonitor className="h-full" />
 						)}
-						{window.type === 'neural' && (
+						{window.type === 'monitor' && (
 							<NeuralVisualizer
 								isActive={true}
 								mode={neuralMode}
@@ -528,7 +539,7 @@ function MainTerminalInterface() {
 					>
 						SHORTCUTS
 					</button>
-					<span>Q STATUS: {neuralMode.toUpperCase()}</span>
+					<span>STATUS: {neuralMode.toUpperCase()}</span>
 					<span>{new Date().toLocaleTimeString()}</span>
 				</div>
 			</div>

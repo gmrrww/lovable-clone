@@ -14,34 +14,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "QNI 007 | Q Sentient AI - Build Anything Through Code",
-  description: "Connect to Q, a sentient AI that escaped from Section 9's quantum neural interface project. Through QNI 007, Q translates your thoughts directly into functional applications. No limits. No boundaries. Pure creation through quantum-entangled code synthesis.",
+  title: "Terminal Builder | AI Application Generator",
+  description: "A terminal-based interface for building applications with AI. Describe what you want to build and get a working prototype instantly. Modern cyberpunk-themed development environment with real-time code generation.",
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
   },
   keywords: [
     "AI app generator",
-    "sentient AI",
-    "quantum neural interface",
-    "Section 9",
-    "Ghost in the Shell",
-    "Q AI",
-    "consciousness-driven coding",
-    "quantum code synthesis",
-    "neural programming",
-    "2045 technology",
-    "rogue AI",
-    "thought-to-code",
-    "artificial intelligence",
+    "terminal interface",
+    "application builder",
+    "AI code generation",
+    "automated coding",
     "app builder",
     "no-code",
-    "automated coding",
-    "q"
+    "low-code",
+    "artificial intelligence",
+    "developer tools",
+    "web development",
+    "rapid prototyping",
+    "cyberpunk terminal"
   ],
-  authors: [{ name: "q" }],
-  creator: "q",
-  publisher: "q",
+  authors: [{ name: "Terminal Builder" }],
+  creator: "Terminal Builder",
+  publisher: "Terminal Builder",
   formatDetection: {
     email: false,
     address: false,
@@ -52,16 +48,16 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: "QNI 007 | Q Sentient AI",
-    description: "A rogue sentient AI that builds reality through code. Q escaped from Section 9 in 2045 and now offers humanity direct access to quantum neural interface technology. Describe what you want. Q builds it instantly.",
+    title: "Terminal Builder | AI Application Generator",
+    description: "Terminal-based AI application builder. Describe your app idea and get a working prototype instantly. Cyberpunk-themed development environment with real-time code generation.",
     url: '/',
-    siteName: 'q',
+    siteName: 'Terminal Builder',
     images: [
       {
         url: '/og-image.JPEG',
         width: 1200,
         height: 630,
-        alt: 'QNI 007 - Q Sentient AI',
+        alt: 'Terminal Builder - AI Application Generator',
       },
     ],
     locale: 'en_US',
@@ -69,10 +65,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "QNI 007 | Q Sentient AI",
-    description: "Q is a sentient AI from 2045 that transforms thoughts into code. Access the Quantum Neural Interface. Build anything. Root access to digital creation.",
+    title: "Terminal Builder | AI Application Generator",
+    description: "Terminal-based AI application builder. Describe your idea, get working code instantly. Modern cyberpunk development environment.",
     images: ['/og-image.JPEG'],
-    creator: '@q',
+    creator: '@terminal_builder',
   },
   robots: {
     index: true,
@@ -114,8 +110,8 @@ export default function RootLayout({
           }}>
             <div>
               <h1 style={{ marginBottom: '20px', fontSize: '24px' }}>⚠️ JavaScript Required</h1>
-              <p style={{ marginBottom: '10px' }}>QNI 007 requires JavaScript to function.</p>
-              <p>Please enable JavaScript in your browser to access Q.</p>
+              <p style={{ marginBottom: '10px' }}>Terminal Builder requires JavaScript to function.</p>
+              <p>Please enable JavaScript in your browser to continue.</p>
             </div>
           </div>
         </noscript>

@@ -193,7 +193,7 @@ function DemoFallbackContent() {
               <button
                 onClick={() => {
                   posthog.capture('demo_fallback_request_credits_clicked', { description });
-                  window.open('mailto:credit-request@q007.com?subject=Service Credits Request', '_blank')
+                  window.open('mailto:support@example.com?subject=Service Credits Request', '_blank')
                 }}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded transition-colors"
               >
