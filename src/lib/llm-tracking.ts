@@ -26,16 +26,15 @@ export function getPromptLengthBucket(tokens: number): string {
   return '5000+';
 }
 
-// V0 pricing (estimated - adjust based on actual v0 pricing)
-// These are placeholder values - update with actual v0 pricing when available
+// V0 pricing: $1.50 per million input tokens, $7.50 per million output tokens
 const V0_PRICING = {
   'v0-1.5-lg': {
-    inputCostPer1kTokens: 0.003,
-    outputCostPer1kTokens: 0.015,
+    inputCostPer1kTokens: 0.0015,   // $1.50 per million = $0.0015 per 1k
+    outputCostPer1kTokens: 0.0075,  // $7.50 per million = $0.0075 per 1k
   },
   'v0-1.5': {
-    inputCostPer1kTokens: 0.001,
-    outputCostPer1kTokens: 0.005,
+    inputCostPer1kTokens: 0.0015,   // Same pricing for both models
+    outputCostPer1kTokens: 0.0075,
   },
 };
 

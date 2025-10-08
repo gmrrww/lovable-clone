@@ -331,10 +331,11 @@ function estimateTokens(text: string): number {
 
 **Cost Calculation** (`llm-tracking.ts:42-51`):
 ```typescript
+// V0 pricing: $1.50 per million input, $7.50 per million output
 const V0_PRICING = {
   'v0-1.5-lg': {
-    inputCostPer1kTokens: 0.003,
-    outputCostPer1kTokens: 0.015
+    inputCostPer1kTokens: 0.0015,   // $1.50 per million = $0.0015 per 1k
+    outputCostPer1kTokens: 0.0075   // $7.50 per million = $0.0075 per 1k
   }
 };
 
