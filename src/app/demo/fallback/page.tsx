@@ -124,7 +124,7 @@ function DemoFallbackContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-green-400 font-mono p-8">
+    <div className="min-h-screen bg-background text-foreground font-mono p-8">
       <div className="max-w-4xl mx-auto">
         <div className="border border-green-400/30 bg-black/50 rounded-lg p-6 backdrop-blur-sm">
           <div className="flex items-center gap-2 mb-4">
@@ -214,7 +214,7 @@ function DemoFallbackContent() {
 export default function DemoFallback() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-green-400 font-mono p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground font-mono p-8 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full mx-auto mb-4"></div>
           <p>Loading preview...</p>

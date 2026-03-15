@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="h-screen bg-gits-dark flex items-center justify-center">
+    <div className="h-screen bg-background flex items-center justify-center">
       <div className="text-center space-y-4">
         <div className="relative w-16 h-16 mx-auto">
           <div className="absolute inset-0 border-4 border-gits-cyan/20 rounded-full"></div>
