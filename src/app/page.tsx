@@ -14,6 +14,7 @@ import { CodeViewer, createCodeFiles } from '@/components/code-viewer';
 import { ASCIIPreview } from '@/components/ascii-preview';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 import { WindowDock } from '@/components/window-dock';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 // Cyberpunk Terminal Components
 
@@ -387,7 +388,7 @@ function MainTerminalInterface() {
 	}, [createWindow, addLog]);
 
 	return (
-		<CyberpunkBackground className="h-screen dark gits-theme relative overflow-hidden">
+		<CyberpunkBackground className="h-screen gits-theme relative overflow-hidden">
 			{/* System Status Bar */}
 			<div className="absolute top-0 left-0 right-0 h-10 bg-gits-dark-secondary border-b border-gits-cyan/30 flex items-center justify-between px-4 z-50">
 				<div className="flex items-center gap-4">
@@ -532,6 +533,7 @@ function MainTerminalInterface() {
 				</div>
 
 				<div className="ml-auto flex items-center gap-4 text-xs text-gits-cyan/60 font-mono">
+					<ThemeToggle />
 					<button
 						onClick={() => setShowShortcuts(!showShortcuts)}
 						className="px-2 py-1 border border-gits-cyan/30 text-gits-cyan/60 hover:border-gits-cyan hover:text-gits-cyan transition-colors"
