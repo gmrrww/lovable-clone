@@ -14,6 +14,7 @@ import { CodeViewer, createCodeFiles } from '@/components/code-viewer';
 import { ASCIIPreview } from '@/components/ascii-preview';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 import { WindowDock } from '@/components/window-dock';
+import { DarkModeToggle } from '@/components/dark-mode-toggle';
 
 // Cyberpunk Terminal Components
 
@@ -410,6 +411,7 @@ function MainTerminalInterface() {
 							LIVE: {currentChat.id.slice(0, 6).toUpperCase()}
 						</div>
 					)}
+					<DarkModeToggle />
 				</div>
 			</div>
 
